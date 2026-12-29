@@ -1,0 +1,173 @@
+{
+  "HORN_TYPE": "single_arm",
+  "interference_mm3": {
+    "servo_vs_horn": 0.0,
+    "horn_vs_gear": 0.0,
+    "servo_vs_gear": 0.0,
+    "screw_vs_horn": 0.0,
+    "screw_vs_gear": 0.0,
+    "screw_vs_servo_above_spline_tip": 0.0
+  },
+  "screw_core_vs_servo_mm3": 0.0,
+  "screw_thread_overlap_with_simplified_servo_mm3": 3.595529288834085,
+  "cut": {
+    "ARM_CUT_R": 6.3,
+    "cut_width": 5.123711340206185,
+    "remaining_arm_beyond_hub": 3.3,
+    "original_center_to_tip": 16.8,
+    "removed_length": 10.5,
+    "horn_corner_radius": 6.800963496037849,
+    "pocket_max_radius": 6.95096349603785,
+    "gear_root_radius": 8.5,
+    "min_wall_to_root": 1.5490365039621503,
+    "required_wall": 1.5
+  },
+  "pocket": {
+    "radial_clearance": 0.15,
+    "arm_pocket_depth": 1.6,
+    "hub_pocket_depth": 2.1
+  },
+  "rotation_overlap_mm3": {
+    "2": 0.0959,
+    "5": 1.3546,
+    "-5": 1.3546,
+    "10": 3.8422
+  },
+  "measured_pocket_clearance_mm": {
+    "arm_end": 0.15,
+    "hub_back": 0.15,
+    "hub_side": 0.15
+  },
+  "screw": {
+    "selected": "M2x6",
+    "seat_z": 2.0,
+    "tip_z": -4.0,
+    "engagement_mm": 4.0,
+    "assumed_thread_depth_mm": 5.0,
+    "bottom_clearance_mm": 1.0,
+    "driver_access_d": 4.4,
+    "options": {
+      "M2x4": {
+        "tip_z": -2.0,
+        "engagement_mm": 2.0,
+        "bottom_clearance_mm": 3.0,
+        "ok": true
+      },
+      "M2x5": {
+        "tip_z": -3.0,
+        "engagement_mm": 3.0,
+        "bottom_clearance_mm": 2.0,
+        "ok": true
+      },
+      "M2x6": {
+        "tip_z": -4.0,
+        "engagement_mm": 4.0,
+        "bottom_clearance_mm": 1.0,
+        "ok": true
+      },
+      "M2x7": {
+        "tip_z": -5.0,
+        "engagement_mm": 5.0,
+        "bottom_clearance_mm": 0.0,
+        "ok": false
+      },
+      "M2x8": {
+        "tip_z": -6.0,
+        "engagement_mm": 5.0,
+        "bottom_clearance_mm": -1.0,
+        "ok": false
+      },
+      "M2x10": {
+        "tip_z": -8.0,
+        "engagement_mm": 5.0,
+        "bottom_clearance_mm": -3.0,
+        "ok": false
+      }
+    }
+  },
+  "driver_path_overlap_mm3": 0.0,
+  "z_levels": {
+    "servo_boss": -2.9,
+    "spline_tip": 0,
+    "horn_bottom": -2.9,
+    "arm_bottom": -0.8999999999999999,
+    "arm_top": 0.7000000000000002,
+    "horn_top": 1.1,
+    "gear_bottom": -0.8999999999999999,
+    "screw_seat": 2.0,
+    "screw_head_top": 3.4,
+    "gear_top": 3.5
+  },
+  "stack": {
+    "gear_thickness": 4.4,
+    "added_vs_rev7_gear": 3.5,
+    "added_vs_disc_gear": 2.1,
+    "added_vs_rev7_including_heads": 3.5,
+    "added_vs_disc_including_heads": 0.8999999999999999
+  },
+  "servo_to_gear_distance_mm": 1.1749904837795937,
+  "hub": {
+    "HUB_LONG_SIDE": "servo",
+    "HUB_H": 4.0,
+    "ARM_T": 1.6,
+    "ARM_Z0": 2.0
+  },
+  "step_reimport": {
+    "servo_SCS0009_single_arm_24T.step": {
+      "valid": true,
+      "solids": 4
+    },
+    "horn_single_arm_24T.step": {
+      "valid": true,
+      "solids": 1
+    },
+    "gear_24T_horn_mount_single_arm_24T.step": {
+      "valid": true,
+      "solids": 1
+    },
+    "horn_uncut_single_arm_24T.step": {
+      "valid": true,
+      "solids": 1
+    },
+    "servo_horn_gear_assembly_single_arm_24T.step": {
+      "valid": true,
+      "solids": 7
+    }
+  },
+  "stl": {
+    "gear_24T_horn_mount_single_arm_24T.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 1118.03
+    },
+    "horn_single_arm_24T.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 107.04
+    },
+    "horn_uncut_single_arm_24T.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 179.21
+    },
+    "gear_24T_horn_mount_print_single_arm_24T.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 1118.03
+    }
+  },
+  "gear_solids": 1,
+  "gear": {
+    "teeth": 24,
+    "module": 0.8,
+    "pressure_angle": 20.0,
+    "pitch_d": 19.200000000000003,
+    "tip_d": 20.800000000000004,
+    "root_d": 17.000000000000004,
+    "mesh_tip_d": 20.80000073135099,
+    "mesh_root_d": 17.004783968908555,
+    "mesh_pocket_max_r": 6.950960421418086,
+    "mesh_min_wall_to_root": 1.551431563036192,
+    "centre_distance_to_24T": 19.200000000000003
+  }
+}

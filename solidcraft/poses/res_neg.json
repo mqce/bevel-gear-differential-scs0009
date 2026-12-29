@@ -1,0 +1,424 @@
+[
+  {
+    "changed": {
+      "servo_L": 54.0,
+      "servo_R": 54.0
+    },
+    "errors": [],
+    "recomputed": 0,
+    "restored": 0
+  },
+  {
+    "conflicts": [],
+    "dof": [
+      {
+        "dof": 0,
+        "occurrence": 0
+      },
+      {
+        "dof": 0,
+        "occurrence": 2
+      },
+      {
+        "dof": 0,
+        "occurrence": 4
+      },
+      {
+        "dof": 0,
+        "occurrence": 6
+      },
+      {
+        "dof": 0,
+        "occurrence": 8
+      },
+      {
+        "dof": 0,
+        "occurrence": 10
+      },
+      {
+        "dof": 0,
+        "occurrence": 14
+      },
+      {
+        "dof": 0,
+        "occurrence": 16
+      },
+      {
+        "dof": 0,
+        "occurrence": 20
+      },
+      {
+        "dof": 0,
+        "occurrence": 22
+      },
+      {
+        "dof": 1,
+        "occurrence": 26
+      },
+      {
+        "dof": 1,
+        "occurrence": 28
+      },
+      {
+        "dof": 1,
+        "occurrence": 30
+      },
+      {
+        "dof": 1,
+        "occurrence": 32
+      },
+      {
+        "dof": 1,
+        "occurrence": 36
+      },
+      {
+        "dof": 1,
+        "occurrence": 38
+      },
+      {
+        "dof": 1,
+        "occurrence": 40
+      },
+      {
+        "dof": 1,
+        "occurrence": 42
+      },
+      {
+        "dof": 1,
+        "occurrence": 46
+      },
+      {
+        "dof": 1,
+        "occurrence": 48
+      },
+      {
+        "dof": 1,
+        "occurrence": 50
+      },
+      {
+        "dof": 1,
+        "occurrence": 52
+      },
+      {
+        "dof": 1,
+        "occurrence": 54
+      },
+      {
+        "dof": 1,
+        "occurrence": 56
+      },
+      {
+        "dof": 2,
+        "occurrence": 60
+      },
+      {
+        "dof": 2,
+        "occurrence": 62
+      },
+      {
+        "dof": 2,
+        "occurrence": 64
+      },
+      {
+        "dof": 2,
+        "occurrence": 66
+      },
+      {
+        "dof": 1,
+        "occurrence": 70
+      },
+      {
+        "dof": 1,
+        "occurrence": 72
+      },
+      {
+        "dof": 1,
+        "occurrence": 76
+      },
+      {
+        "dof": 1,
+        "occurrence": 78
+      }
+    ],
+    "errors": [],
+    "fixed": [
+      0,
+      2
+    ],
+    "joint": 88,
+    "moved": true,
+    "requested": [
+      {
+        "dynamics": null,
+        "limits": null,
+        "name": "angle",
+        "unit": "deg",
+        "value": -45.0
+      }
+    ],
+    "stopped_by_contact": null,
+    "stopped_by_loop": null,
+    "values": [
+      {
+        "dynamics": null,
+        "limits": null,
+        "name": "angle",
+        "unit": "deg",
+        "value": -45.0
+      }
+    ]
+  },
+  {
+    "bodies": 28,
+    "ms": 2683.632696,
+    "near": [],
+    "nearest": {},
+    "overlaps": [],
+    "pairs_checked": 56,
+    "pairs_pruned": 285,
+    "pairs_reused": 0,
+    "truncated": false,
+    "unchecked": [
+      {
+        "a": "servo_gear_L",
+        "b": "servo_SCS0009_L (4)",
+        "reason": "the operation failed: SMLib boolean: operation: solidcore: SmApiBoolean: topology::brep::p2: the end vertex given has no shell in the region given"
+      },
+      {
+        "a": "servo_gear_R",
+        "b": "servo_SCS0009_R (4)",
+        "reason": "the operation failed: SMLib boolean: operation: solidcore: SmApiBoolean: topology::brep::p2: the end vertex given has no shell in the region given"
+      }
+    ]
+  },
+  {
+    "conflicts": [],
+    "dof": [
+      {
+        "dof": 0,
+        "occurrence": 0
+      },
+      {
+        "dof": 0,
+        "occurrence": 2
+      },
+      {
+        "dof": 0,
+        "occurrence": 4
+      },
+      {
+        "dof": 0,
+        "occurrence": 6
+      },
+      {
+        "dof": 0,
+        "occurrence": 8
+      },
+      {
+        "dof": 0,
+        "occurrence": 10
+      },
+      {
+        "dof": 0,
+        "occurrence": 14
+      },
+      {
+        "dof": 0,
+        "occurrence": 16
+      },
+      {
+        "dof": 0,
+        "occurrence": 20
+      },
+      {
+        "dof": 0,
+        "occurrence": 22
+      },
+      {
+        "dof": 1,
+        "occurrence": 26
+      },
+      {
+        "dof": 1,
+        "occurrence": 28
+      },
+      {
+        "dof": 1,
+        "occurrence": 30
+      },
+      {
+        "dof": 1,
+        "occurrence": 32
+      },
+      {
+        "dof": 1,
+        "occurrence": 36
+      },
+      {
+        "dof": 1,
+        "occurrence": 38
+      },
+      {
+        "dof": 1,
+        "occurrence": 40
+      },
+      {
+        "dof": 1,
+        "occurrence": 42
+      },
+      {
+        "dof": 1,
+        "occurrence": 46
+      },
+      {
+        "dof": 1,
+        "occurrence": 48
+      },
+      {
+        "dof": 1,
+        "occurrence": 50
+      },
+      {
+        "dof": 1,
+        "occurrence": 52
+      },
+      {
+        "dof": 1,
+        "occurrence": 54
+      },
+      {
+        "dof": 1,
+        "occurrence": 56
+      },
+      {
+        "dof": 2,
+        "occurrence": 60
+      },
+      {
+        "dof": 2,
+        "occurrence": 62
+      },
+      {
+        "dof": 2,
+        "occurrence": 64
+      },
+      {
+        "dof": 2,
+        "occurrence": 66
+      },
+      {
+        "dof": 1,
+        "occurrence": 70
+      },
+      {
+        "dof": 1,
+        "occurrence": 72
+      },
+      {
+        "dof": 1,
+        "occurrence": 76
+      },
+      {
+        "dof": 1,
+        "occurrence": 78
+      }
+    ],
+    "errors": [],
+    "fixed": [
+      0,
+      2
+    ],
+    "joint": 88,
+    "moved": true,
+    "requested": [
+      {
+        "dynamics": null,
+        "limits": null,
+        "name": "angle",
+        "unit": "deg",
+        "value": 46.5
+      }
+    ],
+    "stopped_by_contact": null,
+    "stopped_by_loop": null,
+    "values": [
+      {
+        "dynamics": null,
+        "limits": null,
+        "name": "angle",
+        "unit": "deg",
+        "value": 46.5
+      }
+    ]
+  },
+  {
+    "bodies": 28,
+    "ms": 1957.9517609999998,
+    "near": [],
+    "nearest": {},
+    "overlaps": [
+      {
+        "a": "output_gear",
+        "area_mm2": 11.407387852869977,
+        "b": "input_gear_L",
+        "bbox": {
+          "max": [
+            -5.126509071565264,
+            0.8140985250749405,
+            8.528343375311952
+          ],
+          "min": [
+            -8.415804755293419,
+            -2.3780605890484696,
+            5.0172091135323695
+          ]
+        },
+        "center": [
+          -6.891737644319212,
+          -0.26216476754805473,
+          6.8201026553341855
+        ],
+        "volume_mm3": 0.312528719600727
+      },
+      {
+        "a": "output_gear",
+        "area_mm2": 11.407387852855782,
+        "b": "input_gear_R",
+        "bbox": {
+          "max": [
+            8.415804755293243,
+            2.3780605890479283,
+            8.528343375311938
+          ],
+          "min": [
+            5.1265090715652075,
+            -0.8140985250747114,
+            5.017209113532289
+          ]
+        },
+        "center": [
+          6.891737644318209,
+          0.2621647675463209,
+          6.8201026553343045
+        ],
+        "volume_mm3": 0.31252871959962314
+      }
+    ],
+    "pairs_checked": 56,
+    "pairs_pruned": 285,
+    "pairs_reused": 48,
+    "truncated": false,
+    "unchecked": [
+      {
+        "a": "servo_gear_L",
+        "b": "servo_SCS0009_L (4)",
+        "reason": "the operation failed: SMLib boolean: operation: solidcore: SmApiBoolean: topology::brep::p2: the end vertex given has no shell in the region given"
+      },
+      {
+        "a": "servo_gear_R",
+        "b": "servo_SCS0009_R (4)",
+        "reason": "the operation failed: SMLib boolean: operation: solidcore: SmApiBoolean: topology::brep::p2: the end vertex given has no shell in the region given"
+      }
+    ]
+  }
+]

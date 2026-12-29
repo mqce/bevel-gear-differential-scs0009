@@ -1,0 +1,94 @@
+{
+  "interference_mm3": {
+    "servo_vs_horn": 0.0,
+    "horn_vs_gear": 0.0,
+    "servo_vs_gear": 0.0,
+    "screws_vs_servo": 0.0,
+    "screws_vs_horn": 10.455220351146828,
+    "center_screw_vs_gear": 0.0,
+    "center_screw_vs_horn": 0.0
+  },
+  "screw_vs_gear_mm3 (clearance fit, expect 0)": 0.0,
+  "screw_vs_horn_mm3 (thread engagement, expected > 0)": 10.455220351146828,
+  "gear_solids": 1,
+  "skirt_inner_d": 17.900000000000002,
+  "peg_d": 1.0,
+  "z_levels": {
+    "case_top": -2.9,
+    "spline_tip": 0.0,
+    "hub_bottom": -2.9,
+    "disc_bottom": -2.9,
+    "disc_top": -1.2999999999999998,
+    "hub_top": 0.20000000000000018,
+    "gear_outer_face": 1.4000000000000004,
+    "skirt_bottom": -2.6999999999999997,
+    "screw_head_top": 2.6000000000000005
+  },
+  "added_axial_vs_rev7_mm": 1.4000000000000004,
+  "added_axial_incl_screw_heads_mm": 2.6000000000000005,
+  "hub_bottom_to_case_top_gap_mm": 0.0,
+  "screw_tip_z": -2.5999999999999996,
+  "screw_tip_above_disc_bottom_mm": 0.30000000000000027,
+  "screw_engagement_in_horn_mm": 1.2999999999999998,
+  "bbox": {
+    "servo_SCS0009": [
+      -6.051,
+      6.051,
+      -21.95,
+      10.55,
+      -28.51,
+      0.0
+    ],
+    "horn_disc": [
+      -8.803,
+      8.803,
+      -8.8,
+      8.8,
+      -2.903,
+      0.201
+    ],
+    "gear_20T_horn_mount": [
+      -9.953,
+      9.953,
+      -9.95,
+      9.95,
+      -2.703,
+      1.401
+    ]
+  },
+  "valid": {
+    "servo_SCS0009": true,
+    "horn_disc": true,
+    "gear_20T_horn_mount": true
+  },
+  "step_reimport": {
+    "servo_SCS0009.step": {
+      "solids": 4,
+      "valid": true
+    },
+    "horn_disc.step": {
+      "solids": 1,
+      "valid": true
+    },
+    "gear_20T_horn_mount.step": {
+      "solids": 1,
+      "valid": true
+    },
+    "servo_horn_gear_assembly.step": {
+      "solids": 11,
+      "valid": true
+    }
+  },
+  "stl": {
+    "gear_20T_horn_mount.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 566.58
+    },
+    "horn_disc.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 373.19
+    }
+  }
+}

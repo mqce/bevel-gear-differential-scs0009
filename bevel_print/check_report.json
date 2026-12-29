@@ -1,0 +1,231 @@
+{
+  "params": {
+    "PHASE_DEG": 11.25,
+    "FIT_CLR": 0.15,
+    "KEY_H": 0.6,
+    "FLG_D": 12.8,
+    "FLG_T": 1.6,
+    "SCREW_R": 5.1,
+    "PILOT_D": 1.6,
+    "PILOT_DEPTH": 1.5,
+    "HUB_LEN": 4.425,
+    "CONE_H": 8.83,
+    "Z_SPUR": [
+      -4.425,
+      -7.125
+    ]
+  },
+  "info": {
+    "bevel": {
+      "bed_chamfer_edges": 1
+    },
+    "spur": {
+      "bed_chamfer_edges": 1
+    }
+  },
+  "valid": {
+    "bevel": true,
+    "spur": true,
+    "bevel_solids": 1,
+    "spur_solids": 1
+  },
+  "volume_mm3": {
+    "rev7_input_gear": 1266.04,
+    "bevel_part": 376.59,
+    "spur_part": 1034.37
+  },
+  "joint_overlap_mm3": 0.0,
+  "tooth_match": {
+    "new_minus_rev7_mm3": 0.0,
+    "rev7_minus_new_mm3": 8.87535,
+    "note": "region z>=0: the difference is only the key pockets, pilot holes and the bed chamfer at the bore mouth; outside r=6.0 (teeth) the difference is 0",
+    "teeth_region_r_gt_6_new_minus_rev7_mm3": 0.0,
+    "teeth_region_r_gt_6_rev7_minus_new_mm3": 0.0
+  },
+  "vs_rev7_whole": {
+    "removed_mm3": 36.924,
+    "added_mm3": 181.839
+  },
+  "print_parts": {
+    "bevel_part_print": {
+      "stl_watertight": true,
+      "stl_winding": true,
+      "step_valid": [
+        true,
+        1
+      ],
+      "overhang": {
+        "area_mm2": 634.4,
+        "bed_area_mm2": 125.6,
+        "steep_area_mm2": 49.92,
+        "steep_fraction_pct": 7.869,
+        "horizontal_down_area_mm2": 14.52,
+        "near45_area_mm2": 8.98
+      },
+      "bbox": [
+        17.39,
+        17.39,
+        3.85
+      ]
+    },
+    "spur_part_print": {
+      "stl_watertight": true,
+      "stl_winding": true,
+      "step_valid": [
+        true,
+        1
+      ],
+      "overhang": {
+        "area_mm2": 1270.9,
+        "bed_area_mm2": 225.9,
+        "steep_area_mm2": 24.38,
+        "steep_fraction_pct": 1.918,
+        "horizontal_down_area_mm2": 21.29,
+        "near45_area_mm2": 95.61
+      },
+      "bbox": [
+        20.8,
+        20.8,
+        7.68
+      ]
+    }
+  },
+  "rev7_onepiece_spur_down_overhang": {
+    "area_mm2": 1611.9,
+    "bed_area_mm2": 252.5,
+    "steep_area_mm2": 158.1,
+    "steep_fraction_pct": 9.808,
+    "horizontal_down_area_mm2": 124.16,
+    "near45_area_mm2": 6.08
+  },
+  "rev7_bevel_back_down_overhang": {
+    "area_mm2": 594.6,
+    "bed_area_mm2": 157.1,
+    "steep_area_mm2": 33.94,
+    "steep_fraction_pct": 5.708,
+    "horizontal_down_area_mm2": 0.0,
+    "near45_area_mm2": 6.08
+  },
+  "placement_check": {
+    "R_rev7_vs_rebuilt": 0.0
+  },
+  "assembly_overlaps_mm3": {
+    "bevel_R|screws_R": 2.3091,
+    "spur_R|screws_R": 0.9945,
+    "bevel_L|screws_L": 2.3091,
+    "spur_L|screws_L": 0.9945
+  },
+  "bushing_overlap_mm3": {
+    "bush_bevel_R_vs_rev7_input": 0.0,
+    "bush_bevel_R_vs_new": 0.0,
+    "bush_spur_R_vs_rev7_input": 0.0,
+    "bush_spur_R_vs_new": 0.0,
+    "bush_bevel_L_vs_rev7_input": 0.0,
+    "bush_bevel_L_vs_new": 0.0,
+    "bush_spur_L_vs_rev7_input": 0.0,
+    "bush_spur_L_vs_new": 0.0
+  },
+  "min_distance_to_neighbours_mm": {
+    "bevel_R": [
+      [
+        0.064,
+        "output"
+      ],
+      [
+        0.099,
+        "solid11"
+      ],
+      [
+        0.712,
+        "solid17"
+      ]
+    ],
+    "spur_R": [
+      [
+        0.016,
+        "solid19"
+      ],
+      [
+        0.389,
+        "solid25"
+      ],
+      [
+        0.931,
+        "output"
+      ]
+    ],
+    "screws_R": [
+      [
+        0.283,
+        "solid25"
+      ],
+      [
+        0.625,
+        "output"
+      ],
+      [
+        1.2,
+        "carrier"
+      ]
+    ],
+    "bevel_L": [
+      [
+        0.064,
+        "output"
+      ],
+      [
+        0.099,
+        "solid15"
+      ],
+      [
+        0.712,
+        "solid13"
+      ]
+    ],
+    "spur_L": [
+      [
+        0.016,
+        "solid20"
+      ],
+      [
+        0.389,
+        "solid26"
+      ],
+      [
+        0.931,
+        "output"
+      ]
+    ],
+    "screws_L": [
+      [
+        0.283,
+        "solid26"
+      ],
+      [
+        0.625,
+        "output"
+      ],
+      [
+        1.2,
+        "carrier"
+      ]
+    ]
+  },
+  "mesh_overlap_mm3": {
+    "bevel_R_vs_output": 0.0,
+    "bevel_L_vs_output": 0.0,
+    "spur_R_vs_pinion": 0.0,
+    "spur_L_vs_pinion": 0.0,
+    "rev7_R_vs_output": 0.0,
+    "rev7_R_vs_pinion": 0.0
+  },
+  "assembled_step_valid": [
+    true,
+    34
+  ],
+  "joint": {
+    "keys": "2 rectangular keys, clearance 0.15, height 0.6, at 90/270 deg",
+    "screws": "2x M2 flat-head self-tapping at r=5.1, 0/180 deg; clearance 2.3 + countersink in spur part; pilot 1.6 x 1.5 deep in bevel part",
+    "centering": "axle + POM bushings; each part keeps its rev7 bushing seat"
+  }
+}

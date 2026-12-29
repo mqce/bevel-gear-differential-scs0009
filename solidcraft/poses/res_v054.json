@@ -1,0 +1,649 @@
+[
+  {
+    "changed": {
+      "servo_L": 90.0,
+      "servo_R": 18.0
+    },
+    "errors": [],
+    "recomputed": 0,
+    "restored": 0
+  },
+  {
+    "conflicts": [],
+    "dof": [
+      {
+        "dof": 0,
+        "occurrence": 0
+      },
+      {
+        "dof": 0,
+        "occurrence": 2
+      },
+      {
+        "dof": 0,
+        "occurrence": 4
+      },
+      {
+        "dof": 0,
+        "occurrence": 6
+      },
+      {
+        "dof": 0,
+        "occurrence": 8
+      },
+      {
+        "dof": 0,
+        "occurrence": 10
+      },
+      {
+        "dof": 0,
+        "occurrence": 14
+      },
+      {
+        "dof": 0,
+        "occurrence": 16
+      },
+      {
+        "dof": 0,
+        "occurrence": 20
+      },
+      {
+        "dof": 0,
+        "occurrence": 22
+      },
+      {
+        "dof": 1,
+        "occurrence": 26
+      },
+      {
+        "dof": 1,
+        "occurrence": 28
+      },
+      {
+        "dof": 1,
+        "occurrence": 30
+      },
+      {
+        "dof": 1,
+        "occurrence": 32
+      },
+      {
+        "dof": 1,
+        "occurrence": 36
+      },
+      {
+        "dof": 1,
+        "occurrence": 38
+      },
+      {
+        "dof": 1,
+        "occurrence": 40
+      },
+      {
+        "dof": 1,
+        "occurrence": 42
+      },
+      {
+        "dof": 1,
+        "occurrence": 46
+      },
+      {
+        "dof": 1,
+        "occurrence": 48
+      },
+      {
+        "dof": 1,
+        "occurrence": 50
+      },
+      {
+        "dof": 1,
+        "occurrence": 52
+      },
+      {
+        "dof": 1,
+        "occurrence": 54
+      },
+      {
+        "dof": 1,
+        "occurrence": 56
+      },
+      {
+        "dof": 2,
+        "occurrence": 60
+      },
+      {
+        "dof": 2,
+        "occurrence": 62
+      },
+      {
+        "dof": 2,
+        "occurrence": 64
+      },
+      {
+        "dof": 2,
+        "occurrence": 66
+      },
+      {
+        "dof": 1,
+        "occurrence": 70
+      },
+      {
+        "dof": 1,
+        "occurrence": 72
+      },
+      {
+        "dof": 1,
+        "occurrence": 76
+      },
+      {
+        "dof": 1,
+        "occurrence": 78
+      }
+    ],
+    "errors": [],
+    "fixed": [
+      0,
+      2
+    ],
+    "floating": [],
+    "joints": [
+      {
+        "a": 14,
+        "b": 70,
+        "expressions": {
+          "values": [
+            "servo_R"
+          ]
+        },
+        "flip": true,
+        "frame_a": {
+          "origin": [
+            13.255,
+            12.0,
+            -12.875
+          ],
+          "z": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "frame_b": {
+          "origin": [
+            13.255,
+            12.0,
+            -12.875
+          ],
+          "z": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "id": 83,
+        "name": "servo_gear_R",
+        "offset": 0.0,
+        "offset_axis_world": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "suppressed": false,
+        "type": "revolute",
+        "values": [
+          {
+            "dynamics": {
+              "damping": null,
+              "effort": 0.226,
+              "friction": null,
+              "velocity": 10.47
+            },
+            "limits": [
+              -150.0,
+              150.0
+            ],
+            "name": "angle",
+            "unit": "deg",
+            "value": 18.0
+          }
+        ],
+        "visible": true
+      },
+      {
+        "a": 20,
+        "b": 76,
+        "expressions": {
+          "values": [
+            "servo_L"
+          ]
+        },
+        "flip": true,
+        "frame_a": {
+          "origin": [
+            -13.255,
+            -12.0,
+            -12.875
+          ],
+          "z": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "frame_b": {
+          "origin": [
+            -13.255,
+            -12.0,
+            -12.875
+          ],
+          "z": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "id": 84,
+        "name": "servo_gear_L",
+        "offset": 0.0,
+        "offset_axis_world": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "suppressed": false,
+        "type": "revolute",
+        "values": [
+          {
+            "dynamics": {
+              "damping": null,
+              "effort": 0.226,
+              "friction": null,
+              "velocity": 10.47
+            },
+            "limits": [
+              -150.0,
+              150.0
+            ],
+            "name": "angle",
+            "unit": "deg",
+            "value": 90.0
+          }
+        ],
+        "visible": true
+      },
+      {
+        "a": 2,
+        "b": 26,
+        "flip": true,
+        "frame_a": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "frame_b": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "id": 85,
+        "name": "input_R",
+        "offset": 0.0,
+        "offset_axis_world": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "suppressed": false,
+        "type": "revolute",
+        "values": [
+          {
+            "dynamics": null,
+            "limits": null,
+            "name": "angle",
+            "unit": "deg",
+            "value": -15.0
+          }
+        ],
+        "visible": true
+      },
+      {
+        "a": 2,
+        "b": 36,
+        "flip": true,
+        "frame_a": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "frame_b": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "id": 86,
+        "name": "input_L",
+        "offset": 0.0,
+        "offset_axis_world": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "suppressed": false,
+        "type": "revolute",
+        "values": [
+          {
+            "dynamics": null,
+            "limits": null,
+            "name": "angle",
+            "unit": "deg",
+            "value": 75.0
+          }
+        ],
+        "visible": true
+      },
+      {
+        "a": 2,
+        "b": 46,
+        "expressions": {
+          "values": [
+            "pitch"
+          ]
+        },
+        "flip": true,
+        "frame_a": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "frame_b": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "id": 87,
+        "name": "pitch",
+        "offset": 0.0,
+        "offset_axis_world": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "suppressed": false,
+        "type": "revolute",
+        "values": [
+          {
+            "dynamics": null,
+            "limits": [
+              -50.0,
+              50.0
+            ],
+            "name": "angle",
+            "unit": "deg",
+            "value": 30.0
+          }
+        ],
+        "visible": true
+      },
+      {
+        "a": 46,
+        "b": 60,
+        "expressions": {
+          "values": [
+            "yaw"
+          ]
+        },
+        "flip": true,
+        "frame_a": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            -0.5,
+            0.8660254037844386
+          ]
+        },
+        "frame_b": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            -0.5,
+            0.8660254037844386
+          ]
+        },
+        "id": 88,
+        "name": "yaw",
+        "offset": 0.0,
+        "offset_axis_world": [
+          0.0,
+          -0.5,
+          0.8660254037844386
+        ],
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "suppressed": false,
+        "type": "revolute",
+        "values": [
+          {
+            "dynamics": null,
+            "limits": null,
+            "name": "angle",
+            "unit": "deg",
+            "value": 45.0
+          }
+        ],
+        "visible": true
+      }
+    ],
+    "links": [
+      {
+        "a": 83,
+        "b": 85,
+        "coupling": {
+          "ra": 20.0,
+          "rb": 24.0,
+          "type": "gear"
+        },
+        "ia": 0,
+        "ib": 0,
+        "offset": 0.0,
+        "ratio": -0.8333333333333334,
+        "unit": "deg"
+      },
+      {
+        "a": 84,
+        "b": 86,
+        "coupling": {
+          "ra": 20.0,
+          "rb": 24.0,
+          "reverse": true,
+          "type": "gear"
+        },
+        "ia": 0,
+        "ib": 0,
+        "offset": 0.0,
+        "ratio": 0.8333333333333334,
+        "unit": "deg"
+      }
+    ],
+    "omitted": {
+      "by_type": {
+        "rigid": 2
+      },
+      "joints": 2
+    },
+    "origins": [],
+    "rigid_groups": [
+      {
+        "component": 1,
+        "id": 12,
+        "members": 4,
+        "name": "frame"
+      },
+      {
+        "component": 13,
+        "id": 18,
+        "members": 1,
+        "name": "servo_R"
+      },
+      {
+        "component": 19,
+        "id": 24,
+        "members": 1,
+        "name": "servo_L"
+      },
+      {
+        "component": 25,
+        "id": 34,
+        "members": 3,
+        "name": "input_R"
+      },
+      {
+        "component": 35,
+        "id": 44,
+        "members": 3,
+        "name": "input_L"
+      },
+      {
+        "component": 45,
+        "id": 58,
+        "members": 5,
+        "name": "carrier"
+      },
+      {
+        "component": 59,
+        "id": 68,
+        "members": 3,
+        "name": "head"
+      },
+      {
+        "component": 69,
+        "id": 74,
+        "members": 1,
+        "name": "servo_gear_R"
+      },
+      {
+        "component": 75,
+        "id": 80,
+        "members": 1,
+        "name": "servo_gear_L"
+      }
+    ]
+  },
+  {
+    "bodies": 28,
+    "elapsed_ms": 21299.855589,
+    "ms": 21299.855589,
+    "near": [],
+    "nearest": {},
+    "overlaps": [
+      {
+        "a": "servo_gear_L",
+        "area_mm2": 55.811818772690906,
+        "b": "servo_SCS0009_L (4)",
+        "bbox": {
+          "max": [
+            -13.254999999999995,
+            -10.043939769089999,
+            -10.91873093401
+          ],
+          "min": [
+            -15.955,
+            -13.956041004150002,
+            -14.830832169070002
+          ]
+        },
+        "center": [
+          -15.221553704377971,
+          -12.000468460498299,
+          -12.874281470329468
+        ],
+        "volume_mm3": 5.3544950815018595
+      }
+    ],
+    "pairs_checked": 67,
+    "pairs_pruned": 274,
+    "pairs_reused": 0,
+    "pairs_tested": 67,
+    "truncated": false,
+    "unchecked": [
+      {
+        "a": "servo_gear_R",
+        "b": "servo_SCS0009_R (4)",
+        "distance_mm": 0.0,
+        "reason": "the operation failed: SMLib boolean: operation: solidcore: SmApiBoolean: topology::brep::p2: the end vertex given has no shell in the region given"
+      }
+    ],
+    "unchecked_count": 1
+  }
+]

@@ -1,0 +1,25 @@
+{
+ "commands": [
+  {
+   "command": "file.export_urdf",
+   "params": {
+    "path": "export/urdf/neck_diff_rev7.urdf",
+    "mimic": true
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "export/neck_diff_rev7_solidcraft.step"
+   }
+  },
+  {
+   "command": "parameters.list",
+   "params": {}
+  },
+  {
+   "command": "motion.list",
+   "params": {}
+  }
+ ]
+}

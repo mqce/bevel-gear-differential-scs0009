@@ -1,0 +1,27 @@
+{
+ "commands": [
+  {
+   "command": "parameters.change",
+   "params": {
+    "changes": {
+     "servo_R": "0.0 deg",
+     "servo_L": "0.0 deg"
+    }
+   }
+  },
+  {
+   "command": "joint.list",
+   "params": {
+    "moving_only": true,
+    "exclude_rigid_groups": true
+   }
+  },
+  {
+   "command": "inspect.clearance",
+   "params": {
+    "skip_within": "component",
+    "min_volume": 0.005
+   }
+  }
+ ]
+}
