@@ -12,8 +12,8 @@ Coordinate frame (assembly):
 
 1:1 spur stage (24T:24T, m0.8, centre distance 19.2 mm). The servo gear mounts on a
 trimmed single-arm SCS0009 horn and is clamped with one M2x6 pan-head screw.
-The output bevel and its Ø14 shaft are one printed part, keyed into the head plate
-through a square tip inscribed in the shaft cylinder.
+The output bevel and its Ø10 shaft are one printed part, supported directly by the
+carrier bridge and keyed into the head plate through a square tip inscribed in the shaft.
 
 Run:  python src/neck_diff.py   -> writes STEP, STL, check report into ./model/
 """
@@ -37,28 +37,25 @@ SPUR_W        = 2.7     # input spur face width [mm]
 SPUR_BACKLASH = 0.10    # spur tooth thinning [mm]
 
 AXLE_D        = 3.0     # steel pin, cross axle (fixed in frame)
-OUT_SHAFT_D   = 14.0    # printed output shaft, integral with the output bevel
-OUT_SHAFT_CLR = 0.30    # diametral running clearance in the printed cap journal
-OUT_HUB_D     = 17.0    # thrust land under the washer; inside the ~Ø18 gear back
+OUT_SHAFT_D   = 10.0    # printed output shaft, integral with the output bevel
+OUT_SHAFT_CLR = 0.30    # diametral running clearance in the carrier bridge journal
+OUT_HUB_D     = 14.0    # thrust land under the washer
 WASHER_T      = 0.5
-WASHER_ID     = 14.4
-WASHER_OD     = 17.0
+WASHER_ID     = 10.4
+WASHER_OD     = 14.0
 WASHER_CLR    = 0.10    # axial play so the washer is not crushed
 SQUARE_CLR    = 0.20    # added to the square-hole side
-CAP_BOSS_D    = 18.0
 BORE_CLR      = 0.2     # diametral clearance for running fits
 HUB_D         = 8.0     # solid hub joining bevel and spur (one printed part)
 ARM_T         = 3.0     # carrier arm thickness (X); matches POM bushing body length
 ARM_W         = 9.0     # carrier arm width (Y)
-BRIDGE_T      = 3.0
+BRIDGE_T      = 5.0     # also the journal length for the output shaft
 WALL_CLR      = 0.5     # axial running gaps between neighbouring parts
 TOWER_T       = 3.0
 BASE_T        = 3.0     # allows flush M2 pan-head counterbore (Ø4.2×1.5) under bottom plate
 HEAD_PLATE    = (26.0, 26.0, 4.0)   # thickness sets the square-socket engagement
 HEAD_HOLE_PITCH = 20.0  # 4x M2 on 20 mm square
-BRIDGE_HW     = 12.6    # bridge half-width (Y) for 20T output-gear window (Ø22.21)
-CAP_T         = 2.0     # bridge cap plate thickness
-CAP_SCREW_X   = 14.5    # 2x M2 cap screws at x=+-14.5 (clear of Ø22.21 window)
+BRIDGE_HW     = 8.0     # bridge half-width (Y)
 TOWER_Z0      = -8.0    # bottom of the axle-tower block
 TOWER_LEG_Y   = (-15.0, -5.3)   # +X tower foot (mirrored for -X); keeps servo slide path free
 
@@ -155,7 +152,6 @@ for _f in _g0_s.Faces():
         WEB_Z = _f.Center().z
         _fb = _f.BoundingBox()
         WEB_D = max(_fb.xlen, _fb.ylen)
-BEVEL_OD = MODULE * TEETH + 2 * MODULE * math.cos(math.radians(45))
 X_SPUR1 = (28.51 - SPUR_W) / 2 + 0.35 + SPUR_W           # outer spur face: 15.955
 SPUR_FACE = 4.6                                          # input spur face width (0.2 mm margin over servo gear)
 X_SPUR0 = X_SPUR1 - SPUR_FACE                            # 11.355 (leaves 0.513 mm hub to bevel back 10.842)
@@ -182,16 +178,13 @@ HOLE_Z = (MOTOR_Z - SCS["spline_off"] - SCS["hole_pitch"] / 2, MOTOR_Z - SCS["sp
 Z_OUT_HUB_TOP = CONE_H + 2.7
 Z_WASHER0 = Z_OUT_HUB_TOP
 Z_WASHER1 = Z_WASHER0 + WASHER_T
-Z_CAP_THRUST = Z_WASHER1 + WASHER_CLR
 SQUARE_SIDE = OUT_SHAFT_D / math.sqrt(2.0)
 SPUR_TIP_R    = SPUR_MODULE * SPUR_TEETH_IN / 2 + SPUR_MODULE  # ka = 1 (10.4 mm)
-Z_BRIDGE0 = max(Z_OUT_HUB_TOP + WALL_CLR, SPUR_TIP_R + 0.8)
+Z_BRIDGE0 = Z_WASHER1 + WASHER_CLR
 Z_BRIDGE1 = Z_BRIDGE0 + BRIDGE_T
-Z_CAP1 = Z_BRIDGE1 + CAP_T
-Z_BOSS1 = Z_CAP1 + 1.0
-Z_HEAD0 = Z_BOSS1 + WALL_CLR
+Z_HEAD0 = Z_BRIDGE1 + WALL_CLR
 Z_HEAD1 = Z_HEAD0 + HEAD_PLATE[2]
-Z_SQUARE0 = Z_BOSS1 + 0.15   # square starts above the journal, below the plate
+Z_SQUARE0 = Z_BRIDGE1 + 0.15   # square starts above the journal, below the plate
 Z_BASE_TOP = EAR_Z0 - 0.5
 Z_BASE_BOT = Z_BASE_TOP - BASE_T
 
@@ -280,7 +273,7 @@ def arm_bushing(side):
 
 
 def thrust_washer():
-    """0.5 mm thrust washer between the output-gear hub and the cap journal face."""
+    """0.5 mm thrust washer between the output-gear hub and the carrier bridge."""
     w = cyl(WASHER_OD, Z_WASHER0, Z_WASHER1)
     return w.cut(cyl(WASHER_ID, Z_WASHER0 - 0.1, Z_WASHER1 + 0.1))
 
@@ -383,8 +376,8 @@ def input_gear_local(phase=0.0):
 
 
 def output_gear_local(phase=0.0):
-    """Output bevel integral with the Ø14 shaft. Local -Z becomes assembly +Z.
-    The tip is a square inscribed in the Ø14 cylinder."""
+    """Output bevel integral with the Ø10 shaft. Local -Z becomes assembly +Z.
+    The tip is a square inscribed in the Ø10 cylinder."""
     _, b = bevel(phase)
     hub = cyl(OUT_HUB_D, -(Z_OUT_HUB_TOP - CONE_H), 0.3)
     z_square = CONE_H - Z_SQUARE0
@@ -396,31 +389,17 @@ def output_gear_local(phase=0.0):
 
 def carrier():
     """Inverted-U yoke pivoting on the fixed axle OUTBOARD of both input gears.
-    Bridge has a window so the output gear can be dropped in along its axis."""
+    The bridge carries the output shaft directly; its underside is the thrust face."""
     parts = []
     for sgn in (1, -1):
         x0, x1 = sorted((sgn * X_ARM0, sgn * X_ARM1))
         ring = cyl(ARM_W, 0, x1 - x0, axis="X").translate(cq.Vector(x0, 0, 0))
         plate = box(x0, x1, -ARM_W / 2, ARM_W / 2, 0, Z_BRIDGE0 + 0.1)
-        parts += [ring, plate, box(x0, x1, -BRIDGE_HW, BRIDGE_HW, Z_BRIDGE0, Z_BRIDGE1)]
+        parts += [ring, plate]
     bridge = box(-X_ARM1, X_ARM1, -BRIDGE_HW, BRIDGE_HW, Z_BRIDGE0, Z_BRIDGE1)
     c = U(*parts, bridge)
     c = c.cut(cyl(BUSH_BORE, -X_ARM1 - 1, X_ARM1 + 1, axis="X"))              # Ø4.05 for arm bushings
-    c = c.cut(cyl(BEVEL_OD + 0.8, Z_BRIDGE0 - 1, Z_BRIDGE1 + 1))               # output-gear window
-    for sx in (-1, 1):
-        c = c.cut(cyl(PILOT_D, Z_BRIDGE0 - 1, Z_BRIDGE1 + 1, center=(sx * CAP_SCREW_X, 0, 0)))
-    return c
-
-
-def bridge_cap():
-    """Screwed cap over the bridge window. Plain journal for the Ø14 output shaft;
-    the underside of the boss is the thrust face above the 0.5 mm washer."""
-    p = box(-CAP_SCREW_X - 3, CAP_SCREW_X + 3, -BRIDGE_HW, BRIDGE_HW, Z_BRIDGE1, Z_CAP1)
-    p = U(p, cyl(CAP_BOSS_D, Z_CAP_THRUST, Z_BOSS1))
-    p = p.cut(cyl(OUT_SHAFT_D + OUT_SHAFT_CLR, Z_CAP_THRUST - 1, Z_BOSS1 + 1))
-    for sx in (-1, 1):
-        p = p.cut(cyl(2.2, Z_BRIDGE1 - 1, Z_CAP1 + 1, center=(sx * CAP_SCREW_X, 0, 0)))
-    return p
+    return c.cut(cyl(OUT_SHAFT_D + OUT_SHAFT_CLR, Z_BRIDGE0 - 1, Z_BRIDGE1 + 1))
 
 
 def tower_head():
@@ -639,17 +618,16 @@ def assembly_paths(P):
     res["A0_bush_inR_bevel"] = _path_hits(g("bush_inR_bevel"), g("input_gear_R"), (-8, 0, 0), 8)
     res["A0_bush_inR_spur"]  = _path_hits(g("bush_inR_spur"),  g("input_gear_R"), (8, 0, 0), 8)
     res["A0_bush_arm_R"]     = _path_hits(g("bush_arm_R"),     g("carrier"), (-8, 0, 0), 8)
-    res["A0_washer_onto_hub"] = _path_hits(g("thrust_washer"), g("output_gear"), (0, 0, 8), 8)
-    # A1: input gears (with their bushings already in) enter the carrier from below
-    res["A1_inputs_into_carrier_from_below"] = _path_hits(
+    res["A0_washer_onto_hub"] = _path_hits(g("thrust_washer"), g("output_gear"), (0, 0, 12), 12)
+    # A1: output gear with washer enters the empty carrier from below
+    res["A1_output_gear_into_carrier_from_below"] = _path_hits(
+        g("output_gear", "thrust_washer"), g("carrier", "bush_arm_R", "bush_arm_L"), (0, 0, -30), 15)
+    # A2: input gears (with their bushings already in) enter from below into mesh
+    res["A2_inputs_into_carrier_from_below"] = _path_hits(
         g("input_gear_R", "input_gear_L", "bush_inR_bevel", "bush_inR_spur", "bush_inL_bevel", "bush_inL_spur"),
-        g("carrier", "bush_arm_R", "bush_arm_L"), (0, 0, -30), 15)
-    # A3: output gear drops through the bridge window along -Z into mesh
-    res["A3_output_gear_down_through_window"] = _path_hits(g("output_gear"), g("carrier", "input_gear_R", "input_gear_L", "bush_arm_R", "bush_arm_L"), (0, 0, 20), 20)
-    # A4: bridge cap down over the output shaft
-    res["A4_bridge_cap_down"] = _path_hits(g("bridge_cap"), g("carrier", "output_gear", "thrust_washer", "input_gear_R", "input_gear_L", "bush_arm_R", "bush_arm_L"), (0, 0, 15), 10)
-    # A5: head plate down onto the square shaft tip
-    res["A5_head_plate_down"] = _path_hits(g("head_plate"), g("carrier", "bridge_cap", "output_gear", "thrust_washer"), (0, 0, 20), 10)
+        g("carrier", "bush_arm_R", "bush_arm_L", "output_gear", "thrust_washer"), (0, 0, -30), 30)
+    # A3: head plate down onto the square shaft tip
+    res["A3_head_plate_down"] = _path_hits(g("head_plate"), g("carrier", "output_gear", "thrust_washer"), (0, 0, 20), 10)
     # B1: bare servos slide into standalone servo_bracket along X (before mounting to bottom plate)
     res["B1_servo_R_into_bracket"] = _path_hits(g("servo_SCS0009_R"), g("servo_bracket", "servo_SCS0009_L"), (40, 0, 0), 20)
     res["B1_servo_L_into_bracket"] = _path_hits(g("servo_SCS0009_L"), g("servo_bracket", "servo_SCS0009_R"), (-40, 0, 0), 20)
@@ -664,14 +642,14 @@ def assembly_paths(P):
           "servo_gear_R", "servo_gear_L", "servo_screw_R", "servo_screw_L"),
         g("bottom_plate", "tower_R", "tower_L"), (0, 0, 40), 20)
     # C1: neck module (without axle) lowered between the towers
-    module = g("carrier", "bridge_cap", "input_gear_R", "input_gear_L", "output_gear",
+    module = g("carrier", "input_gear_R", "input_gear_L", "output_gear",
                "thrust_washer", "head_plate", "bush_inR_bevel", "bush_inR_spur", "bush_inL_bevel",
                "bush_inL_spur", "bush_arm_R", "bush_arm_L")
     stat = g("bottom_plate", "servo_bracket", "tower_R", "tower_L", "locating_pin_R", "locating_pin_L",
              "servo_SCS0009_R", "servo_SCS0009_L", "servo_horn_R", "servo_horn_L", "servo_screw_R", "servo_screw_L")
     res["C1_module_drop_in"] = _path_hits(module, stat, (0, 0, 40), 20)
     res["C1_module_drop_in_vs_servo_gears(mesh engage)"] = _path_hits(
-        {k: module[k] for k in ("carrier", "bridge_cap", "output_gear", "head_plate", "thrust_washer", "bush_arm_R", "bush_arm_L")},
+        {k: module[k] for k in ("carrier", "output_gear", "head_plate", "thrust_washer", "bush_arm_R", "bush_arm_L")},
         g("servo_gear_R", "servo_gear_L"), (0, 0, 40), 20)
     # C2: axle slides in along X from outside through both towers and the module
     res["C2_axle_through_towers_and_module"] = _path_hits(
@@ -724,7 +702,6 @@ def build(check=True, export=True):
         "input_gear_L":     (in_l, (0.20, 0.55, 0.90)),
         "output_gear":      (out_g, (0.30, 0.75, 0.35)),
         "carrier":          (carrier(), (0.85, 0.85, 0.80)),
-        "bridge_cap":       (bridge_cap(), (0.70, 0.70, 0.62)),
         "thrust_washer":    (thrust_washer(), (0.72, 0.58, 0.32)),
         "head_plate":       (head_plate(), (0.85, 0.30, 0.30)),
         "servo_SCS0009_R":  (motor_body(+1), (0.25, 0.25, 0.28)),
@@ -773,7 +750,7 @@ def build(check=True, export=True):
         report["unexpected_overlaps_mm3"] = clashes
 
         # 4 corner poses (pitch ±30° × yaw ±45°) with full kinematic rotation including horns & servo gears (1:1)
-        moving = ["carrier", "bridge_cap", "output_gear", "thrust_washer", "head_plate",
+        moving = ["carrier", "output_gear", "thrust_washer", "head_plate",
                   "bush_arm_R", "bush_arm_L"]
         yaw_grp = {"output_gear", "thrust_washer", "head_plate"}
         static = ["bottom_plate", "servo_bracket", "tower_R", "tower_L", "locating_pin_R", "locating_pin_L", "servo_SCS0009_R", "servo_SCS0009_L",
@@ -857,7 +834,6 @@ def build(check=True, export=True):
             "output_gear": out_l.rotate((0, 0, 0), (1, 0, 0), 180),   # shaft up, teeth down
             "thrust_washer": thrust_washer().translate(cq.Vector(0, 0, -Z_WASHER0)),
             "carrier": parts["carrier"][0].rotate((0, 0, 0), (1, 0, 0), 180),  # bridge on the bed
-            "bridge_cap": parts["bridge_cap"][0].rotate((0, 0, 0), (1, 0, 0), 180),
             "head_plate": parts["head_plate"][0],
             "bottom_plate": parts["bottom_plate"][0],
             "servo_bracket": parts["servo_bracket"][0],
@@ -938,7 +914,6 @@ def build(check=True, export=True):
             servo_bracket_to_plate="4x M2x6 pan-head (from underside, flush counterbore, self-tapping Ø1.6 pilot)",
             towers_to_plate="4x M2x8 pan-head (2 per tower from underside, flush counterbore, self-tapping Ø1.6 pilot)",
             servo_ears_to_bracket="4x M2x6 pan-head (2 per servo, self-tapping Ø1.6 pilot)",
-            bridge_cap="2x M2x6 pan-head (self-tapping Ø1.6 pilot)",
             servo_horn_center="2x M2x6 pan-head (into SCS0009 spline)",
             locating_pins="2x Ø3x6 mm (printed locating_pin_x2 or Ø3 mm shaft offcut)",
         ),

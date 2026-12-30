@@ -100,21 +100,21 @@ if __name__ == "__main__":
 
     # 1. Full assembly iso
     render([v for v in parts.values()], iso, outdir / "01_assembly_iso.png",
-           "Assembly: integral Ø14 output shaft, square tip, 0.5 mm thrust washer")
+           "Assembly: integral Ø10 output shaft, square tip, 0.5 mm thrust washer")
 
     # 2. Upper neck module exploded
-    module_keys = ["carrier", "bridge_cap", "input_gear_R", "input_gear_L", "axle_3mm",
+    module_keys = ["carrier", "input_gear_R", "input_gear_L", "axle_3mm",
                    "output_gear", "thrust_washer", "head_plate",
                    "bush_inR_bevel", "bush_inR_spur", "bush_inL_bevel", "bush_inL_spur",
                    "bush_arm_R", "bush_arm_L"]
-    offA = {"input_gear_R": (0, 0, -22), "input_gear_L": (0, 0, -22), "axle_3mm": (34, 0, 0),
-            "output_gear": (0, 0, 6), "thrust_washer": (0, 0, 22), "bridge_cap": (0, 0, 34),
-            "head_plate": (0, 0, 50),
-            "bush_inR_bevel": (-8, 0, -22), "bush_inR_spur": (8, 0, -22),
-            "bush_inL_bevel": (8, 0, -22), "bush_inL_spur": (-8, 0, -22),
+    offA = {"input_gear_R": (0, 0, -58), "input_gear_L": (0, 0, -58), "axle_3mm": (34, 0, 0),
+            "output_gear": (0, 0, -30), "thrust_washer": (0, 0, -14),
+            "head_plate": (0, 0, 16),
+            "bush_inR_bevel": (-8, 0, -58), "bush_inR_spur": (8, 0, -58),
+            "bush_inL_bevel": (8, 0, -58), "bush_inL_spur": (-8, 0, -58),
             "bush_arm_R": (6, 0, 0), "bush_arm_L": (-6, 0, 0)}
     render([P(k, offA.get(k, (0, 0, 0))) for k in module_keys], iso, outdir / "02_exploded.png",
-           "Exploded: integral output shaft, washer, gears, carrier, axle, cap, head")
+           "Exploded: integral output shaft, washer, gears, carrier, axle, head")
 
     # 3. Split base exploded (bottom_plate, servo_bracket + central rib, tower_R/L, locating pins, servos + horn-gears)
     base_keys = ["bottom_plate", "locating_pin_R", "locating_pin_L", "servo_bracket",
@@ -159,7 +159,7 @@ if __name__ == "__main__":
     # 5. Corner pose pitch -30 deg, yaw +45 deg
     pose = []
     yaw_grp = {"output_gear", "thrust_washer", "head_plate"}
-    pitch_grp = yaw_grp | {"carrier", "bridge_cap", "bush_arm_R", "bush_arm_L"}
+    pitch_grp = yaw_grp | {"carrier", "bush_arm_R", "bush_arm_L"}
     for k, (s, c) in parts.items():
         if k in yaw_grp:
             s = s.rotate((0, 0, 0), (0, 0, 1), 45)
