@@ -112,7 +112,7 @@ if __name__ == "__main__":
             "head_plate": (0, 0, 16),
             "bush_inR_bevel": (-8, 0, -58), "bush_inR_spur": (8, 0, -58),
             "bush_inL_bevel": (8, 0, -58), "bush_inL_spur": (-8, 0, -58),
-            "bush_arm_R": (6, 0, 0), "bush_arm_L": (-6, 0, 0)}
+            "bush_arm_R": (8, 0, 0), "bush_arm_L": (-8, 0, 0)}
     render([P(k, offA.get(k, (0, 0, 0))) for k in module_keys], iso, outdir / "02_exploded.png",
            "Exploded: integral output shaft, washer, gears, carrier, axle, head")
 
@@ -180,7 +180,7 @@ if __name__ == "__main__":
     colR = {"servo_bracket": (0.82, 0.58, 0.32), "bottom_plate": (0.42, 0.48, 0.56)}
     render([(parts[k][0], colR.get(k, parts[k][1])) for k in rib_keys],
            (0.9, -0.5, 1.35), outdir / "06_servos_and_rib.png",
-           "Servos + Central Rib (4.5mm thick, 0.2mm gap/side, MOTOR_Y=8.5mm, servo gear faces flush with spur)")
+           f"Servos + Central Rib ({nd.RIB_T:.1f}mm thick, 0.2mm gap/side, MOTOR_Y={nd.MOTOR_Y:.2f}mm, servo gear faces flush with spur)")
     bb = cq.Compound.makeCompound([v[0] for v in parts.values()]).BoundingBox()
     render([v for v in parts.values()], (0, -1, 0.0001), outdir / "07_front.png",
            f"Front view (from -Y)  {bb.xlen:.1f} x {bb.zlen:.1f} mm")
@@ -202,4 +202,4 @@ if __name__ == "__main__":
         except Exception:
             pass
     render(cut9, (0.0, -1.0, 0.0001), outdir / "09_section_input_gear_bushings.png",
-           "Section Y=0 close-up: input gear bore 4.20, counterbores 6.45x1.05, bushing gap 0.08")
+           "Section Y=0 close-up: input gear bore 4.20, bevel counterbore 6.45x1.05, spur flange on gear face")

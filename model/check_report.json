@@ -2,8 +2,8 @@
   "phase_deg": {
     "input_R": 9.0,
     "input_L": 9.0,
-    "pinion_R": 0.0,
-    "pinion_L": 0.0
+    "pinion_R": 1.875,
+    "pinion_L": 1.875
   },
   "mesh_overlap_mm3": {
     "out_vs_inR": 0.0,
@@ -41,15 +41,15 @@
     "bush_arm_L": true
   },
   "volume_mm3": {
-    "bottom_plate": 4114.0,
-    "servo_bracket": 5715.3,
-    "tower_R": 2028.8,
-    "tower_L": 2028.8,
+    "bottom_plate": 4952.5,
+    "servo_bracket": 6472.9,
+    "tower_R": 4223.3,
+    "tower_L": 4223.3,
     "locating_pin_R": 42.4,
     "locating_pin_L": 42.4,
-    "axle_3mm": 333.7,
-    "input_gear_R": 2061.0,
-    "input_gear_L": 2061.0,
+    "axle_3mm": 371.2,
+    "input_gear_R": 2080.8,
+    "input_gear_L": 2080.8,
     "output_gear": 1872.8,
     "carrier": 3677.4,
     "thrust_washer": 34.5,
@@ -70,10 +70,214 @@
     "bush_arm_L": 37.7
   },
   "assembly_bbox_mm": [
-    47.2,
-    37.8,
-    66.3
+    52.5,
+    38.3,
+    66.2
   ],
+  "unexpected_overlaps_mm3": {},
+  "gaps_mm": {
+    "servo_R_to_opposite_gear": 1.061,
+    "servo_L_to_opposite_gear": 1.061,
+    "servo_R_to_input_gear": 2.735,
+    "servo_L_to_input_gear": 2.735,
+    "servo_R_to_input_spur": 3.643,
+    "servo_L_to_input_spur": 3.643,
+    "tower_R_to_bracket": 0.0,
+    "tower_R_to_servo_L": 0.06,
+    "tower_R_to_servo_R": 8.8,
+    "arm_flange_to_tower": 0.15,
+    "spur_flange_to_arm": 0.15
+  },
+  "corner_poses_overlaps_mm3": {
+    "pitch-30_yaw-45_servoR+75_servoL-15": {},
+    "pitch-30_yaw+45_servoR-15_servoL+75": {},
+    "pitch+30_yaw-45_servoR+15_servoL-75": {},
+    "pitch+30_yaw+45_servoR-75_servoL+15": {}
+  },
+  "assembly_path_overlaps_mm3": {
+    "A0_bush_inR_bevel": {},
+    "A0_bush_inR_spur": {},
+    "A0_bush_arm_R": {},
+    "A0_washer_onto_hub": {},
+    "A1_output_gear_into_carrier_from_below": {},
+    "A2_inputs_into_carrier_from_below": {},
+    "A3_head_plate_down": {},
+    "B1_servo_R_into_bracket": {},
+    "B1_servo_L_into_bracket": {},
+    "B2_horn_gear_R_onto_spline": {},
+    "B2_horn_gear_L_onto_spline": {},
+    "B3_towers_down_onto_plate": {},
+    "B4_bracket_subasm_down_onto_plate": {},
+    "C1_module_drop_in": {},
+    "C1_module_drop_in_vs_servo_gears(mesh engage)": {},
+    "C2_axle_through_towers_and_module": {}
+  },
+  "pitch_sweep_overlaps_mm3": {
+    "pitch-90_yaw0": {
+      "carrier|servo_bracket": 0.396,
+      "carrier|servo_SCS0009_R": 0.133,
+      "output_gear|servo_bracket": 18.636,
+      "output_gear|servo_SCS0009_R": 10.744,
+      "thrust_washer|servo_bracket": 0.501,
+      "thrust_washer|servo_SCS0009_R": 0.087
+    },
+    "pitch-90_yaw45": {
+      "carrier|servo_bracket": 0.396,
+      "carrier|servo_SCS0009_R": 0.133,
+      "output_gear|servo_bracket": 19.225,
+      "output_gear|servo_SCS0009_R": 8.269,
+      "thrust_washer|servo_bracket": 0.501,
+      "thrust_washer|servo_SCS0009_R": 0.087
+    },
+    "pitch-90_yaw90": {
+      "carrier|servo_bracket": 0.396,
+      "carrier|servo_SCS0009_R": 0.133,
+      "output_gear|servo_bracket": 18.636,
+      "output_gear|servo_SCS0009_R": 10.744,
+      "thrust_washer|servo_bracket": 0.501,
+      "thrust_washer|servo_SCS0009_R": 0.087
+    },
+    "pitch-85_yaw0": {
+      "output_gear|servo_bracket": 11.082,
+      "output_gear|servo_SCS0009_R": 7.631
+    },
+    "pitch-85_yaw45": {
+      "output_gear|servo_bracket": 11.885,
+      "output_gear|servo_SCS0009_R": 4.036
+    },
+    "pitch-85_yaw90": {
+      "output_gear|servo_bracket": 11.082,
+      "output_gear|servo_SCS0009_R": 7.631
+    },
+    "pitch-60_yaw0": {},
+    "pitch-60_yaw45": {},
+    "pitch-60_yaw90": {},
+    "pitch-55_yaw0": {},
+    "pitch-55_yaw45": {},
+    "pitch-55_yaw90": {},
+    "pitch-50_yaw0": {},
+    "pitch-50_yaw45": {},
+    "pitch-50_yaw90": {},
+    "pitch-45_yaw0": {},
+    "pitch-45_yaw45": {},
+    "pitch-45_yaw90": {},
+    "pitch-35_yaw0": {},
+    "pitch-35_yaw45": {},
+    "pitch-35_yaw90": {},
+    "pitch-30_yaw0": {},
+    "pitch-30_yaw45": {},
+    "pitch-30_yaw90": {},
+    "pitch30_yaw0": {},
+    "pitch30_yaw45": {},
+    "pitch30_yaw90": {},
+    "pitch35_yaw0": {},
+    "pitch35_yaw45": {},
+    "pitch35_yaw90": {},
+    "pitch45_yaw0": {},
+    "pitch45_yaw45": {},
+    "pitch45_yaw90": {},
+    "pitch50_yaw0": {},
+    "pitch50_yaw45": {},
+    "pitch50_yaw90": {},
+    "pitch55_yaw0": {},
+    "pitch55_yaw45": {},
+    "pitch55_yaw90": {},
+    "pitch60_yaw0": {},
+    "pitch60_yaw45": {},
+    "pitch60_yaw90": {},
+    "pitch85_yaw0": {
+      "output_gear|servo_bracket": 11.082,
+      "output_gear|servo_SCS0009_L": 7.631
+    },
+    "pitch85_yaw45": {
+      "output_gear|servo_bracket": 11.885,
+      "output_gear|servo_SCS0009_L": 4.036
+    },
+    "pitch85_yaw90": {
+      "output_gear|servo_bracket": 11.082,
+      "output_gear|servo_SCS0009_L": 7.631
+    },
+    "pitch90_yaw0": {
+      "carrier|servo_bracket": 0.396,
+      "carrier|servo_SCS0009_L": 0.133,
+      "output_gear|servo_bracket": 18.636,
+      "output_gear|servo_SCS0009_L": 10.744,
+      "thrust_washer|servo_bracket": 0.501,
+      "thrust_washer|servo_SCS0009_L": 0.087
+    },
+    "pitch90_yaw45": {
+      "carrier|servo_bracket": 0.396,
+      "carrier|servo_SCS0009_L": 0.133,
+      "output_gear|servo_bracket": 19.225,
+      "output_gear|servo_SCS0009_L": 8.269,
+      "thrust_washer|servo_bracket": 0.501,
+      "thrust_washer|servo_SCS0009_L": 0.087
+    },
+    "pitch90_yaw90": {
+      "carrier|servo_bracket": 0.396,
+      "carrier|servo_SCS0009_L": 0.133,
+      "output_gear|servo_bracket": 18.636,
+      "output_gear|servo_SCS0009_L": 10.744,
+      "thrust_washer|servo_bracket": 0.501,
+      "thrust_washer|servo_SCS0009_L": 0.087
+    }
+  },
+  "stl_check": {
+    "input_gear_x2.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 2080.4
+    },
+    "output_gear.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 1872.1
+    },
+    "thrust_washer.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 34.5
+    },
+    "carrier.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 3677.5
+    },
+    "head_plate.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 2431.7
+    },
+    "bottom_plate.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 4952.6
+    },
+    "servo_bracket.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 6472.9
+    },
+    "tower_x2.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 4223.1
+    },
+    "locating_pin_x2.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 42.4
+    },
+    "servo_gear_x2.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 1121.1
+    }
+  },
+  "step_reimport": {
+    "valid": true,
+    "solids": 33
+  },
   "bevel_small_end_flange": {
     "web_z_mm": 3.066,
     "small_end_root_d_mm": 13.02,
@@ -134,11 +338,11 @@
       "locating_pin_x2"
     ],
     "bottom_plate_mm": [
-      47.21,
-      33.9,
+      52.51,
+      34.4,
       3.0
     ],
-    "rib_t_mm": 4.5,
+    "rib_t_mm": 5.0,
     "rib_gap_per_side_mm": 0.2,
     "rib_half_len_x_mm": 11.0,
     "spur_axial_overlap_mm": 4.4,
@@ -155,19 +359,19 @@
     "bevel_OD": 21.41,
     "spur_center_distance": 19.200000000000003,
     "servo_spline_axis_yz": [
-      8.5,
-      -17.22
+      8.75,
+      -17.09
     ],
-    "servo_swing_deg": 26.3,
+    "servo_swing_deg": 27.1,
     "servo_spline_tip_x": 12.46,
     "servo_ear_x": 0.81,
     "servo_body_z": [
-      -34.57,
-      -11.27
+      -34.44,
+      -11.14
     ],
     "ear_z": [
-      -39.17,
-      -6.67
+      -39.04,
+      -6.54
     ],
     "X_arm": [
       17.11,
@@ -182,8 +386,8 @@
       15.96
     ],
     "X_tower": [
-      20.61,
-      23.61
+      21.25,
+      26.25
     ],
     "Z_bridge": [
       14.14,
@@ -194,190 +398,11 @@
       23.64
     ],
     "Z_base": [
-      -42.67,
-      -39.67
+      -42.54,
+      -39.54
     ],
     "arm_t": 3.0,
     "bush_bore": 4.05,
     "bush_face_clr": 0.15
-  },
-  "unexpected_overlaps_mm3": {},
-  "corner_poses_overlaps_mm3": {
-    "pitch-30_yaw-45_servoR+75_servoL-15": {},
-    "pitch-30_yaw+45_servoR-15_servoL+75": {},
-    "pitch+30_yaw-45_servoR+15_servoL-75": {},
-    "pitch+30_yaw+45_servoR-75_servoL+15": {}
-  },
-  "assembly_path_overlaps_mm3": {
-    "A0_bush_inR_bevel": {},
-    "A0_bush_inR_spur": {},
-    "A0_bush_arm_R": {},
-    "A0_washer_onto_hub": {},
-    "A1_output_gear_into_carrier_from_below": {},
-    "A2_inputs_into_carrier_from_below": {},
-    "A3_head_plate_down": {},
-    "B1_servo_R_into_bracket": {},
-    "B1_servo_L_into_bracket": {},
-    "B2_horn_gear_R_onto_spline": {},
-    "B2_horn_gear_L_onto_spline": {},
-    "B3_towers_down_onto_plate": {},
-    "B4_bracket_subasm_down_onto_plate": {},
-    "C1_module_drop_in": {},
-    "C1_module_drop_in_vs_servo_gears(mesh engage)": {},
-    "C2_axle_through_towers_and_module": {}
-  },
-  "pitch_sweep_overlaps_mm3": {
-    "pitch-90_yaw0": {
-      "output_gear|servo_bracket": 17.158,
-      "output_gear|servo_SCS0009_R": 9.9,
-      "thrust_washer|servo_bracket": 0.315,
-      "thrust_washer|servo_SCS0009_R": 0.003
-    },
-    "pitch-90_yaw45": {
-      "output_gear|servo_bracket": 17.725,
-      "output_gear|servo_SCS0009_R": 7.211,
-      "thrust_washer|servo_bracket": 0.315,
-      "thrust_washer|servo_SCS0009_R": 0.003
-    },
-    "pitch-90_yaw90": {
-      "output_gear|servo_bracket": 17.158,
-      "output_gear|servo_SCS0009_R": 9.9,
-      "thrust_washer|servo_bracket": 0.315,
-      "thrust_washer|servo_SCS0009_R": 0.003
-    },
-    "pitch-85_yaw0": {
-      "output_gear|servo_bracket": 10.444,
-      "output_gear|servo_SCS0009_R": 7.338
-    },
-    "pitch-85_yaw45": {
-      "output_gear|servo_bracket": 11.345,
-      "output_gear|servo_SCS0009_R": 3.594
-    },
-    "pitch-85_yaw90": {
-      "output_gear|servo_bracket": 10.444,
-      "output_gear|servo_SCS0009_R": 7.338
-    },
-    "pitch-60_yaw0": {},
-    "pitch-60_yaw45": {},
-    "pitch-60_yaw90": {},
-    "pitch-55_yaw0": {},
-    "pitch-55_yaw45": {},
-    "pitch-55_yaw90": {},
-    "pitch-50_yaw0": {},
-    "pitch-50_yaw45": {},
-    "pitch-50_yaw90": {},
-    "pitch-45_yaw0": {},
-    "pitch-45_yaw45": {},
-    "pitch-45_yaw90": {},
-    "pitch-35_yaw0": {},
-    "pitch-35_yaw45": {},
-    "pitch-35_yaw90": {},
-    "pitch-30_yaw0": {},
-    "pitch-30_yaw45": {},
-    "pitch-30_yaw90": {},
-    "pitch30_yaw0": {},
-    "pitch30_yaw45": {},
-    "pitch30_yaw90": {},
-    "pitch35_yaw0": {},
-    "pitch35_yaw45": {},
-    "pitch35_yaw90": {},
-    "pitch45_yaw0": {},
-    "pitch45_yaw45": {},
-    "pitch45_yaw90": {},
-    "pitch50_yaw0": {},
-    "pitch50_yaw45": {},
-    "pitch50_yaw90": {},
-    "pitch55_yaw0": {},
-    "pitch55_yaw45": {},
-    "pitch55_yaw90": {},
-    "pitch60_yaw0": {},
-    "pitch60_yaw45": {},
-    "pitch60_yaw90": {},
-    "pitch85_yaw0": {
-      "output_gear|servo_bracket": 10.444,
-      "output_gear|servo_SCS0009_L": 7.338
-    },
-    "pitch85_yaw45": {
-      "output_gear|servo_bracket": 11.345,
-      "output_gear|servo_SCS0009_L": 3.594
-    },
-    "pitch85_yaw90": {
-      "output_gear|servo_bracket": 10.444,
-      "output_gear|servo_SCS0009_L": 7.338
-    },
-    "pitch90_yaw0": {
-      "output_gear|servo_bracket": 17.158,
-      "output_gear|servo_SCS0009_L": 9.9,
-      "thrust_washer|servo_bracket": 0.315,
-      "thrust_washer|servo_SCS0009_L": 0.003
-    },
-    "pitch90_yaw45": {
-      "output_gear|servo_bracket": 17.725,
-      "output_gear|servo_SCS0009_L": 7.211,
-      "thrust_washer|servo_bracket": 0.315,
-      "thrust_washer|servo_SCS0009_L": 0.003
-    },
-    "pitch90_yaw90": {
-      "output_gear|servo_bracket": 17.158,
-      "output_gear|servo_SCS0009_L": 9.9,
-      "thrust_washer|servo_bracket": 0.315,
-      "thrust_washer|servo_SCS0009_L": 0.003
-    }
-  },
-  "stl_check": {
-    "input_gear_x2.stl": {
-      "watertight": true,
-      "bodies": 1,
-      "volume": 2060.6
-    },
-    "output_gear.stl": {
-      "watertight": true,
-      "bodies": 1,
-      "volume": 1872.1
-    },
-    "thrust_washer.stl": {
-      "watertight": true,
-      "bodies": 1,
-      "volume": 34.5
-    },
-    "carrier.stl": {
-      "watertight": true,
-      "bodies": 1,
-      "volume": 3677.5
-    },
-    "head_plate.stl": {
-      "watertight": true,
-      "bodies": 1,
-      "volume": 2431.7
-    },
-    "bottom_plate.stl": {
-      "watertight": true,
-      "bodies": 1,
-      "volume": 4114.1
-    },
-    "servo_bracket.stl": {
-      "watertight": true,
-      "bodies": 1,
-      "volume": 5715.4
-    },
-    "tower_x2.stl": {
-      "watertight": true,
-      "bodies": 1,
-      "volume": 2028.7
-    },
-    "locating_pin_x2.stl": {
-      "watertight": true,
-      "bodies": 1,
-      "volume": 42.4
-    },
-    "servo_gear_x2.stl": {
-      "watertight": true,
-      "bodies": 1,
-      "volume": 1121.1
-    }
-  },
-  "step_reimport": {
-    "valid": true,
-    "solids": 33
   }
 }
