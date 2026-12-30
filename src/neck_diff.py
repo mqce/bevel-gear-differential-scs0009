@@ -707,6 +707,9 @@ def phase_cache_key():
         "spur_module": SPUR_MODULE, "spur_in": SPUR_TEETH_IN, "spur_pn": SPUR_TEETH_PN,
         "spur_face": SPUR_FACE, "spur_backlash": SPUR_BACKLASH, "spur_w": SPUR_W,
         "x_spur1": round(X_SPUR1, 6), "sa_gz0": SA_GZ0, "sa_gz1": SA_GZ1,
+        "in_bore": IN_BUSH_BORE, "in_cb_d": IN_BUSH_CB_D, "in_cb_h": IN_BUSH_CB_H,
+        "hub_d": HUB_D, "spline_tip_x": round(SPLINE_TIP_X, 6),
+        "cache_rev": 2,
     }
 
 

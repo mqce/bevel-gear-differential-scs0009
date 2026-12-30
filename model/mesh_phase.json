@@ -13,12 +13,18 @@
     "spur_w": 2.7,
     "x_spur1": 15.955,
     "sa_gz0": -0.8999999999999999,
-    "sa_gz1": 3.5
+    "sa_gz1": 3.5,
+    "in_bore": 4.2,
+    "in_cb_d": 6.45,
+    "in_cb_h": 1.05,
+    "hub_d": 8.0,
+    "spline_tip_x": 12.455,
+    "cache_rev": 2
   },
   "phase_deg": {
     "input_R": 9.0,
     "input_L": 9.0,
-    "pinion_R": 0.0,
-    "pinion_L": 0.0
+    "pinion_R": 1.875,
+    "pinion_L": 1.875
   }
 }
