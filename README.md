@@ -106,8 +106,8 @@ pip install -r requirements.txt
 リポジトリのルートから仮想環境を有効にして実行します。出力は `model/` と `renders/` を上書きします。
 
 ```bash
-python src/neck_diff.py             # STEP、STL、干渉・4隅姿勢・組立経路チェック → model/
-python src/neck_diff.py --nocheck   # 干渉チェックを省略して出力のみ（既存の check_report.json は更新しません）
+python src/neck_diff.py             # STEP と STL のみ → model/（干渉・姿勢・組立経路は確認しません）
+python src/neck_diff.py --check     # 上記に加え、干渉・4隅姿勢・ピッチ・組立経路を確認して check_report.json を更新
 python src/render.py                # → renders/
 
 NECK_OUT=/tmp/neck_check python src/neck_diff.py   # 収録済み出力を上書きせずに検証

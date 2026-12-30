@@ -1,0 +1,24 @@
+{
+  "key": {
+    "module": 1.0,
+    "teeth": 20,
+    "face_w": 4.0,
+    "pressure": 20.0,
+    "backlash": 0.1,
+    "spur_module": 0.8,
+    "spur_in": 24,
+    "spur_pn": 24,
+    "spur_face": 4.6,
+    "spur_backlash": 0.1,
+    "spur_w": 2.7,
+    "x_spur1": 15.955,
+    "sa_gz0": -0.8999999999999999,
+    "sa_gz1": 3.5
+  },
+  "phase_deg": {
+    "input_R": 9.0,
+    "input_L": 9.0,
+    "pinion_R": 0.0,
+    "pinion_L": 0.0
+  }
+}

@@ -15,7 +15,8 @@ trimmed single-arm SCS0009 horn and is clamped with one M2x6 pan-head screw.
 The output bevel and its Ø10 shaft are one printed part, supported directly by the
 carrier bridge and keyed into the head plate through a square tip inscribed in the shaft.
 
-Run:  python src/neck_diff.py   -> writes STEP, STL, check report into ./model/
+Run:  python src/neck_diff.py          -> writes STEP and STL into ./model/
+      python src/neck_diff.py --check  -> also runs interference, pose, and assembly-path checks
 """
 from __future__ import annotations
 import json, math, os, sys, urllib.request
@@ -141,14 +142,35 @@ WEB_D         = 9.769910652862109   # diameter of that face = small-end root dia
 OUT = Path(os.environ["NECK_OUT"]).expanduser().resolve() if os.environ.get("NECK_OUT") else ROOT / "model"
 
 # ------------------------------------------------------------------ derived
-def bevel(phase_deg=0.0):
-    g = BevelGear(MODULE, TEETH, 45.0, FACE_W, pressure_angle=PRESSURE_ANG, backlash=BACKLASH)
-    s = g.build()
-    return g, s.rotate((0, 0, 0), (0, 0, 1), phase_deg)
-
 G0 = BevelGear(MODULE, TEETH, 45.0, FACE_W, pressure_angle=PRESSURE_ANG, backlash=BACKLASH)
 CONE_H = G0.cone_h                       # apex -> back face distance (10.842 for m1 z20)
 _g0_s = G0.build()
+_spur_in_cache = None
+_servo_tooth_cache = None
+
+
+def bevel(phase_deg=0.0):
+    """Reuse one built bevel solid; phase is a rotation about the gear axis."""
+    s = _g0_s if abs(phase_deg) < 1e-12 else _g0_s.rotate((0, 0, 0), (0, 0, 1), phase_deg)
+    return G0, s
+
+
+def input_spur_solid():
+    global _spur_in_cache
+    if _spur_in_cache is None:
+        _spur_in_cache = SpurGear(SPUR_MODULE, SPUR_TEETH_IN, SPUR_FACE, backlash=SPUR_BACKLASH, clearance=0.1).build()
+    return _spur_in_cache
+
+
+def servo_tooth_solid():
+    """Unpocketed 24T tooth solid, already shifted to the gear's local Z."""
+    global _servo_tooth_cache
+    if _servo_tooth_cache is None:
+        _servo_tooth_cache = SpurGear(SPUR_MODULE, SPUR_TEETH_PN, SA_GZ1 - SA_GZ0,
+                                      pressure_angle=PRESSURE_ANG, backlash=SPUR_BACKLASH, clearance=0.1).build().translate(cq.Vector(0, 0, SA_GZ0))
+    return _servo_tooth_cache
+
+
 BEVEL_H = _g0_s.BoundingBox().zmax       # measured axial height of the toothed ring (4.194 for 20T FW4.0)
 for _f in _g0_s.Faces():
     if _f.geomType() == "PLANE" and _f.normalAt().z > 0.999 and _f.Center().z > 1.0 and _f.Area() > 10:
@@ -333,9 +355,7 @@ def servo_horn_local():
 
 def servo_gear_local(phase=0.0):
     """24T m0.8 horn-mounted servo gear (4.4 mm thick, pocket for trimmed single-arm horn)."""
-    g = SpurGear(SPUR_MODULE, SPUR_TEETH_PN, SA_GZ1 - SA_GZ0,
-                 pressure_angle=PRESSURE_ANG, backlash=SPUR_BACKLASH, clearance=0.1).build()
-    g = g.translate(cq.Vector(0, 0, SA_GZ0))
+    g = servo_tooth_solid()
     if phase:
         g = g.rotate((0, 0, 0), (0, 0, 1), phase)
     pocket = _sa_profile(SA_GZ0 - 1, SA_ARM1 + SA_POCKET_DEPTH_CLR, off=SA_CLR)
@@ -370,7 +390,7 @@ def input_gear_local(phase=0.0):
     _, b = bevel(phase)
     hub_len = X_SPUR0 - CONE_H
     hub = cyl(HUB_D, -hub_len, 0.3) if hub_len > 1e-6 else None
-    spur = SpurGear(SPUR_MODULE, SPUR_TEETH_IN, SPUR_FACE, backlash=SPUR_BACKLASH, clearance=0.1).build().translate(cq.Vector(0, 0, -hub_len - SPUR_FACE))
+    spur = input_spur_solid().translate(cq.Vector(0, 0, -hub_len - SPUR_FACE))
     p = U(b, spur) if hub is None else U(b, hub, spur)
     p = U(p, input_fill_solid())
     p = p.cut(cyl(IN_BUSH_BORE, -50, 50))
@@ -424,7 +444,19 @@ def head_plate():
     return p
 
 
+_servo_local_cache = None
+
+
 def _servo_local():
+    global _servo_local_cache
+    if _servo_local_cache is not None:
+        return _servo_local_cache
+    shape = _servo_local_uncached()
+    _servo_local_cache = shape
+    return shape
+
+
+def _servo_local_uncached():
     if not SCS_STEP.exists():
         try:
             SCS_STEP.parent.mkdir(exist_ok=True)
@@ -565,8 +597,22 @@ def place_on_spline(local, side):
     return s
 
 
+_bbox_cache = {}
+
+
+def shape_bbox(shape):
+    """CadQuery recomputes BoundingBox on every call; keep one box per shape object."""
+    key = id(shape)
+    hit = _bbox_cache.get(key)
+    if hit is not None and hit[0] is shape:
+        return hit[1]
+    box_ = shape.BoundingBox()
+    _bbox_cache[key] = (shape, box_)
+    return box_
+
+
 def _bbox_disjoint(a, b, tol=1e-4):
-    ba, bb = a.BoundingBox(), b.BoundingBox()
+    ba, bb = shape_bbox(a), shape_bbox(b)
     return (ba.xmax + tol < bb.xmin or bb.xmax + tol < ba.xmin or
             ba.ymax + tol < bb.ymin or bb.ymax + tol < ba.ymin or
             ba.zmax + tol < bb.zmin or bb.zmax + tol < ba.zmin)
@@ -655,7 +701,34 @@ def assembly_paths(P):
     return res
 
 
-def build(check=True, export=True):
+def phase_cache_key():
+    return {
+        "module": MODULE, "teeth": TEETH, "face_w": FACE_W, "pressure": PRESSURE_ANG, "backlash": BACKLASH,
+        "spur_module": SPUR_MODULE, "spur_in": SPUR_TEETH_IN, "spur_pn": SPUR_TEETH_PN,
+        "spur_face": SPUR_FACE, "spur_backlash": SPUR_BACKLASH, "spur_w": SPUR_W,
+        "x_spur1": round(X_SPUR1, 6), "sa_gz0": SA_GZ0, "sa_gz1": SA_GZ1,
+    }
+
+
+def load_phase_cache():
+    path = OUT / "mesh_phase.json"
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text())
+    except Exception:
+        return None
+    if data.get("key") != phase_cache_key():
+        return None
+    return data.get("phase_deg")
+
+
+def save_phase_cache(phase_deg):
+    OUT.mkdir(exist_ok=True)
+    (OUT / "mesh_phase.json").write_text(json.dumps({"key": phase_cache_key(), "phase_deg": phase_deg}, indent=2))
+
+
+def build(check=False, export=True):
     OUT.mkdir(exist_ok=True)
     report = {}
     out_l = output_gear_local(0.0)
@@ -663,17 +736,26 @@ def build(check=True, export=True):
     tau = 360.0 / TEETH
     # mesh phasing of the inputs against the output gear (bevel teeth only)
     out_teeth = place_output(bevel(0.0)[1])
-    ph_r, v_r, _ = best_phase(out_teeth, lambda p: place_input(bevel(p)[1], +1), tau)
-    ph_l, v_l, _ = best_phase(out_teeth, lambda p: place_input(bevel(p)[1], -1), tau)
+    cached = load_phase_cache()
+    if cached and all(k in cached for k in ("input_R", "input_L", "pinion_R", "pinion_L")):
+        ph_r, ph_l = cached["input_R"], cached["input_L"]
+        ph_pr, ph_pl = cached["pinion_R"], cached["pinion_L"]
+        v_r = inter_vol(out_teeth, place_input(bevel(ph_r)[1], +1))
+        v_l = inter_vol(out_teeth, place_input(bevel(ph_l)[1], -1))
+    else:
+        ph_r, v_r, _ = best_phase(out_teeth, lambda p: place_input(bevel(p)[1], +1), tau)
+        ph_l, v_l, _ = best_phase(out_teeth, lambda p: place_input(bevel(p)[1], -1), tau)
+        ph_pr = ph_pl = None
     in_r_l = input_gear_local(ph_r)
     in_r = place_input(in_r_l, +1)
     in_l = place_input(input_gear_local(ph_l), -1)
     # 24T horn-mounted servo gear phasing against the input spurs (rotate cached tooth solid)
     tau_p = 360.0 / SPUR_TEETH_PN
-    sp_base = SpurGear(SPUR_MODULE, SPUR_TEETH_PN, SA_GZ1 - SA_GZ0,
-                       pressure_angle=PRESSURE_ANG, backlash=SPUR_BACKLASH, clearance=0.1).build().translate(cq.Vector(0, 0, SA_GZ0))
-    ph_pr, _, _ = best_phase(in_r, lambda p: place_on_spline(sp_base.rotate((0, 0, 0), (0, 0, 1), p), +1), tau_p, n=32)
-    ph_pl, _, _ = best_phase(in_l, lambda p: place_on_spline(sp_base.rotate((0, 0, 0), (0, 0, 1), p), -1), tau_p, n=32)
+    sp_base = servo_tooth_solid()
+    if ph_pr is None:
+        ph_pr, _, _ = best_phase(in_r, lambda p: place_on_spline(sp_base.rotate((0, 0, 0), (0, 0, 1), p), +1), tau_p, n=32)
+        ph_pl, _, _ = best_phase(in_l, lambda p: place_on_spline(sp_base.rotate((0, 0, 0), (0, 0, 1), p), -1), tau_p, n=32)
+        save_phase_cache(dict(input_R=ph_r, input_L=ph_l, pinion_R=ph_pr, pinion_L=ph_pl))
     pin_r = place_on_spline(servo_gear_local(ph_pr), +1)
     pin_l = place_on_spline(servo_gear_local(ph_pl), -1)
     v_pr = inter_vol(in_r, pin_r)
@@ -967,5 +1049,5 @@ def build(check=True, export=True):
 
 
 if __name__ == "__main__":
-    _, rep = build(check="--nocheck" not in sys.argv)
+    _, rep = build(check="--check" in sys.argv)
     print(json.dumps(rep, indent=2))
