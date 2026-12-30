@@ -100,21 +100,21 @@ if __name__ == "__main__":
 
     # 1. Full assembly iso
     render([v for v in parts.values()], iso, outdir / "01_assembly_iso.png",
-           "Assembly: integral Ø10 output shaft, square tip, 0.5 mm thrust washer")
+           "Assembly: split output gear and Ø10 shaft, square tip, 0.5 mm thrust washer")
 
     # 2. Upper neck module exploded
     module_keys = ["carrier", "input_gear_R", "input_gear_L", "axle_3mm",
-                   "output_gear", "thrust_washer", "head_plate",
+                   "output_gear", "output_shaft", "thrust_washer", "head_plate",
                    "bush_inR_bevel", "bush_inR_spur", "bush_inL_bevel", "bush_inL_spur",
                    "bush_arm_R", "bush_arm_L"]
     offA = {"input_gear_R": (0, 0, -58), "input_gear_L": (0, 0, -58), "axle_3mm": (34, 0, 0),
-            "output_gear": (0, 0, -30), "thrust_washer": (0, 0, -14),
+            "output_gear": (0, 0, -36), "output_shaft": (0, 0, 6), "thrust_washer": (0, 0, -18),
             "head_plate": (0, 0, 16),
             "bush_inR_bevel": (-8, 0, -58), "bush_inR_spur": (8, 0, -58),
             "bush_inL_bevel": (8, 0, -58), "bush_inL_spur": (-8, 0, -58),
             "bush_arm_R": (8, 0, 0), "bush_arm_L": (-8, 0, 0)}
     render([P(k, offA.get(k, (0, 0, 0))) for k in module_keys], iso, outdir / "02_exploded.png",
-           "Exploded: integral output shaft, washer, gears, carrier, axle, head")
+           "Exploded: output gear, tapered shaft, washer, carrier, axle, head")
 
     # 3. Split base exploded (bottom_plate, servo_bracket + central rib, tower_R/L, locating pins, servos + horn-gears)
     base_keys = ["bottom_plate", "locating_pin_R", "locating_pin_L", "servo_bracket",
@@ -158,7 +158,7 @@ if __name__ == "__main__":
 
     # 5. Corner pose pitch -30 deg, yaw +45 deg
     pose = []
-    yaw_grp = {"output_gear", "thrust_washer", "head_plate"}
+    yaw_grp = {"output_gear", "output_shaft", "thrust_washer", "head_plate"}
     pitch_grp = yaw_grp | {"carrier", "bush_arm_R", "bush_arm_L"}
     for k, (s, c) in parts.items():
         if k in yaw_grp:
@@ -171,7 +171,7 @@ if __name__ == "__main__":
             s = s.rotate((0, -nd.MOTOR_Y, nd.MOTOR_Z), (1, -nd.MOTOR_Y, nd.MOTOR_Z), 75)
         pose.append((s, c))
     render(pose, iso, outdir / "05_pose_pitch30_yaw45.png",
-           "Pose: pitch -30 deg + yaw +45 deg (servo R -15 deg, L +75 deg) - 0 overlaps")
+           "Pose: pitch -30 deg + yaw +45 deg (servo R -15 deg, L +75 deg)")
 
     # 6. Servos + central rib close-up (upper module hidden so rib & servo spacing are clearly visible)
     rib_keys = ["bottom_plate", "servo_bracket", "servo_SCS0009_R", "servo_SCS0009_L",
@@ -190,7 +190,7 @@ if __name__ == "__main__":
     # 9. Close-up section Y=0 through the input gears, showing the bushings
     half9 = nd.box(-60, 60, 0, 60, -60, 80)
     crop9 = nd.box(-24, 24, -30, 30, -9, 12)
-    keys9 = ["input_gear_R", "input_gear_L", "output_gear", "axle_3mm", "carrier",
+    keys9 = ["input_gear_R", "input_gear_L", "output_gear", "output_shaft", "axle_3mm", "carrier",
              "bush_inR_bevel", "bush_inR_spur", "bush_inL_bevel", "bush_inL_spur", "bush_arm_R", "bush_arm_L"]
     cut9 = []
     for k in keys9:

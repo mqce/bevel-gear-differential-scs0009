@@ -12,8 +12,9 @@ Coordinate frame (assembly):
 
 1:1 spur stage (24T:24T, m0.8, centre distance 19.2 mm). The servo gear mounts on a
 trimmed single-arm SCS0009 horn and is clamped with one M2x6 pan-head screw.
-The output bevel and its Ø10 shaft are one printed part, supported directly by the
-carrier bridge and keyed into the head plate through a square tip inscribed in the shaft.
+The output bevel and its Ø10 shaft are two printed parts, bonded at the hub top.
+The shaft is supported by the carrier bridge and keyed into the head plate through
+a square tip inscribed in the shaft. A tapered square tenon keys the shaft to the gear.
 
 Run:  python src/neck_diff.py          -> writes STEP and STL into ./model/
       python src/neck_diff.py --check  -> also runs interference, pose, and assembly-path checks
@@ -38,9 +39,13 @@ SPUR_W        = 2.7     # input spur face width [mm]
 SPUR_BACKLASH = 0.10    # spur tooth thinning [mm]
 
 AXLE_D        = 3.0     # steel pin, cross axle (fixed in frame)
-OUT_SHAFT_D   = 10.0    # printed output shaft, integral with the output bevel
+OUT_SHAFT_D   = 10.0    # printed output shaft, bonded to the output bevel
 OUT_SHAFT_CLR = 0.30    # diametral running clearance in the carrier bridge journal
 OUT_HUB_D     = 14.0    # thrust land under the washer
+OUT_HUB_H     = 2.7     # hub height above the bevel back; top face is the split plane
+TENON_MOUTH   = 6.5     # tapered square side at the hub top
+TENON_TIP     = 3.0     # tapered square side at the socket bottom
+TENON_DEPTH   = 3.7     # socket depth from the hub top into the gear
 WASHER_T      = 0.5
 WASHER_ID     = 10.4
 WASHER_OD     = 14.0
@@ -200,7 +205,8 @@ BODY_Z1 = MOTOR_Z - SCS["spline_off"] + SCS["body_len"] / 2   # servo body top e
 EAR_Z0 = MOTOR_Z - SCS["spline_off"] - SCS["ear_len"] / 2
 EAR_Z1 = MOTOR_Z - SCS["spline_off"] + SCS["ear_len"] / 2
 HOLE_Z = (MOTOR_Z - SCS["spline_off"] - SCS["hole_pitch"] / 2, MOTOR_Z - SCS["spline_off"] + SCS["hole_pitch"] / 2)
-Z_OUT_HUB_TOP = CONE_H + 2.7
+Z_OUT_HUB_TOP = CONE_H + OUT_HUB_H
+RELIEF_H      = IN_FILL_BACK_R - OUT_HUB_D / 2   # 45 deg print relief at the hub root
 Z_WASHER0 = Z_OUT_HUB_TOP
 Z_WASHER1 = Z_WASHER0 + WASHER_T
 SQUARE_SIDE = OUT_SHAFT_D / math.sqrt(2.0)
@@ -398,16 +404,44 @@ def input_gear_local(phase=0.0):
     return p.clean()
 
 
+def square_frustum(side0, z0, side1, z1):
+    """Square loft. side0 is the section at z0, side1 at z1. Local Z."""
+    wires = []
+    for side, z in ((side0, z0), (side1, z1)):
+        h = side / 2
+        wires.append(cq.Wire.makePolygon([
+            cq.Vector(-h, -h, z), cq.Vector(h, -h, z),
+            cq.Vector(h, h, z), cq.Vector(-h, h, z),
+        ], close=True))
+    return cq.Solid.makeLoft(wires, ruled=True)
+
+
 def output_gear_local(phase=0.0):
-    """Output bevel integral with the Ø10 shaft. Local -Z becomes assembly +Z.
-    The tip is a square inscribed in the Ø10 cylinder."""
+    """Output bevel with the Ø14 hub. Local -Z becomes assembly +Z.
+    The hub top is the split plane and carries a tapered square socket.
+    A 45 deg relief at the hub root is for printing the narrow end up."""
     _, b = bevel(phase)
-    hub = cyl(OUT_HUB_D, -(Z_OUT_HUB_TOP - CONE_H), 0.3)
+    z_hub = -OUT_HUB_H
+    hub = cyl(OUT_HUB_D, z_hub, 0.3)
+    relief = cq.Solid.makeCone(
+        IN_FILL_BACK_R, OUT_HUB_D / 2, RELIEF_H,
+        cq.Vector(0, 0, 0), cq.Vector(0, 0, -1))
+    gear = U(b, hub, relief)
+    mouth = box(-TENON_MOUTH / 2, TENON_MOUTH / 2, -TENON_MOUTH / 2, TENON_MOUTH / 2, z_hub - 0.2, z_hub + 0.05)
+    socket = square_frustum(TENON_MOUTH, z_hub, TENON_TIP, z_hub + TENON_DEPTH)
+    return gear.cut(mouth).cut(socket).clean()
+
+
+def output_shaft_local():
+    """Ø10 journal, square tip, and tapered tenon. Local -Z becomes assembly +Z.
+    The Ø10 shoulder seats on the hub top. The tip square is inscribed in Ø10."""
+    z_hub = -OUT_HUB_H
     z_square = CONE_H - Z_SQUARE0
     z_tip = CONE_H - Z_HEAD1
-    journal = cyl(OUT_SHAFT_D, z_square, 0.2)
+    journal = cyl(OUT_SHAFT_D, z_square, z_hub)
     square = box(-SQUARE_SIDE / 2, SQUARE_SIDE / 2, -SQUARE_SIDE / 2, SQUARE_SIDE / 2, z_tip, z_square + 0.2)
-    return U(b, hub, journal, square)
+    tenon = square_frustum(TENON_MOUTH, z_hub, TENON_TIP, z_hub - TENON_DEPTH)
+    return U(journal, square, tenon)
 
 
 def carrier():
@@ -662,16 +696,16 @@ def assembly_paths(P):
     res["A0_bush_inR_bevel"] = _path_hits(g("bush_inR_bevel"), g("input_gear_R"), (-8, 0, 0), 8)
     res["A0_bush_inR_spur"]  = _path_hits(g("bush_inR_spur"),  g("input_gear_R"), (8, 0, 0), 8)
     res["A0_bush_arm_R"]     = _path_hits(g("bush_arm_R"),     g("carrier"), (8, 0, 0), 8)
-    res["A0_washer_onto_hub"] = _path_hits(g("thrust_washer"), g("output_gear"), (0, 0, 12), 12)
-    # A1: output gear with washer enters the empty carrier from below
+    res["A0_washer_onto_hub"] = _path_hits(g("thrust_washer"), g("output_gear", "output_shaft"), (0, 0, 12), 12)
+    # A1: bonded output gear and shaft, with washer, enter the empty carrier from below
     res["A1_output_gear_into_carrier_from_below"] = _path_hits(
-        g("output_gear", "thrust_washer"), g("carrier", "bush_arm_R", "bush_arm_L"), (0, 0, -30), 15)
+        g("output_gear", "output_shaft", "thrust_washer"), g("carrier", "bush_arm_R", "bush_arm_L"), (0, 0, -30), 15)
     # A2: input gears (with their bushings already in) enter from below into mesh
     res["A2_inputs_into_carrier_from_below"] = _path_hits(
         g("input_gear_R", "input_gear_L", "bush_inR_bevel", "bush_inR_spur", "bush_inL_bevel", "bush_inL_spur"),
-        g("carrier", "bush_arm_R", "bush_arm_L", "output_gear", "thrust_washer"), (0, 0, -30), 30)
+        g("carrier", "bush_arm_R", "bush_arm_L", "output_gear", "output_shaft", "thrust_washer"), (0, 0, -30), 30)
     # A3: head plate down onto the square shaft tip
-    res["A3_head_plate_down"] = _path_hits(g("head_plate"), g("carrier", "output_gear", "thrust_washer"), (0, 0, 20), 10)
+    res["A3_head_plate_down"] = _path_hits(g("head_plate"), g("carrier", "output_gear", "output_shaft", "thrust_washer"), (0, 0, 20), 10)
     # B1: bare servos slide into standalone servo_bracket along X (before mounting to bottom plate)
     res["B1_servo_R_into_bracket"] = _path_hits(g("servo_SCS0009_R"), g("servo_bracket", "servo_SCS0009_L"), (40, 0, 0), 20)
     res["B1_servo_L_into_bracket"] = _path_hits(g("servo_SCS0009_L"), g("servo_bracket", "servo_SCS0009_R"), (-40, 0, 0), 20)
@@ -686,14 +720,14 @@ def assembly_paths(P):
           "servo_gear_R", "servo_gear_L", "servo_screw_R", "servo_screw_L"),
         g("bottom_plate", "tower_R", "tower_L"), (0, 0, 40), 20)
     # C1: neck module (without axle) lowered between the towers
-    module = g("carrier", "input_gear_R", "input_gear_L", "output_gear",
+    module = g("carrier", "input_gear_R", "input_gear_L", "output_gear", "output_shaft",
                "thrust_washer", "head_plate", "bush_inR_bevel", "bush_inR_spur", "bush_inL_bevel",
                "bush_inL_spur", "bush_arm_R", "bush_arm_L")
     stat = g("bottom_plate", "servo_bracket", "tower_R", "tower_L", "locating_pin_R", "locating_pin_L",
              "servo_SCS0009_R", "servo_SCS0009_L", "servo_horn_R", "servo_horn_L", "servo_screw_R", "servo_screw_L")
     res["C1_module_drop_in"] = _path_hits(module, stat, (0, 0, 40), 20)
     res["C1_module_drop_in_vs_servo_gears(mesh engage)"] = _path_hits(
-        {k: module[k] for k in ("carrier", "output_gear", "head_plate", "thrust_washer", "bush_arm_R", "bush_arm_L")},
+        {k: module[k] for k in ("carrier", "output_gear", "output_shaft", "head_plate", "thrust_washer", "bush_arm_R", "bush_arm_L")},
         g("servo_gear_R", "servo_gear_L"), (0, 0, 40), 20)
     # C2: axle slides in along X from outside through both towers and the module
     res["C2_axle_through_towers_and_module"] = _path_hits(
@@ -736,6 +770,8 @@ def build(check=False, export=True):
     report = {}
     out_l = output_gear_local(0.0)
     out_g = place_output(out_l)
+    shaft_l = output_shaft_local()
+    shaft_g = place_output(shaft_l)
     tau = 360.0 / TEETH
     # mesh phasing of the inputs against the output gear (bevel teeth only)
     out_teeth = place_output(bevel(0.0)[1])
@@ -784,6 +820,7 @@ def build(check=False, export=True):
         "input_gear_R":     (in_r, (0.93, 0.62, 0.15)),
         "input_gear_L":     (in_l, (0.20, 0.55, 0.90)),
         "output_gear":      (out_g, (0.30, 0.75, 0.35)),
+        "output_shaft":     (shaft_g, (0.18, 0.62, 0.42)),
         "carrier":          (carrier(), (0.85, 0.85, 0.80)),
         "thrust_washer":    (thrust_washer(), (0.72, 0.58, 0.32)),
         "head_plate":       (head_plate(), (0.85, 0.30, 0.30)),
@@ -815,6 +852,7 @@ def build(check=False, export=True):
                      ("input_gear_L", "bush_inL_bevel"), ("input_gear_L", "bush_inL_spur"),
                      ("carrier", "bush_arm_R"), ("carrier", "bush_arm_L")}
         expected = {("input_gear_R", "output_gear"), ("input_gear_L", "output_gear"),
+                    ("output_gear", "output_shaft"),
                     ("input_gear_R", "servo_gear_R"), ("input_gear_L", "servo_gear_L"),
                     ("axle_3mm", "tower_R"), ("axle_3mm", "tower_L"),
                     ("locating_pin_R", "bottom_plate"), ("locating_pin_R", "servo_bracket"),
@@ -858,9 +896,9 @@ def build(check=False, export=True):
         )
 
         # 4 corner poses (pitch ±30° × yaw ±45°) with full kinematic rotation including horns & servo gears (1:1)
-        moving = ["carrier", "output_gear", "thrust_washer", "head_plate",
+        moving = ["carrier", "output_gear", "output_shaft", "thrust_washer", "head_plate",
                   "bush_arm_R", "bush_arm_L"]
-        yaw_grp = {"output_gear", "thrust_washer", "head_plate"}
+        yaw_grp = {"output_gear", "output_shaft", "thrust_washer", "head_plate"}
         static = ["bottom_plate", "servo_bracket", "tower_R", "tower_L", "locating_pin_R", "locating_pin_L", "servo_SCS0009_R", "servo_SCS0009_L",
                   "servo_horn_R", "servo_horn_L", "servo_gear_R", "servo_gear_L",
                   "servo_screw_R", "servo_screw_L",
@@ -939,7 +977,8 @@ def build(check=False, export=True):
         stl.mkdir(exist_ok=True)
         printable = {
             "input_gear_x2": input_gear_local(0.0),
-            "output_gear": out_l.rotate((0, 0, 0), (1, 0, 0), 180),   # shaft up, teeth down
+            "output_gear": out_l,   # narrow end up, hub top on the bed
+            "output_shaft": shaft_l,   # square tip on the bed, tenon up
             "thrust_washer": thrust_washer().translate(cq.Vector(0, 0, -Z_WASHER0)),
             "carrier": parts["carrier"][0].rotate((0, 0, 0), (1, 0, 0), 180),  # bridge on the bed
             "head_plate": parts["head_plate"][0],
