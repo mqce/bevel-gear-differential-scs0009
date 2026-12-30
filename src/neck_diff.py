@@ -117,7 +117,7 @@ SA_GZ0   = SA_ARM0                           # -0.9 (gear inner face)
 SA_SEAT  = SA_TOP + SA_HUB_DEPTH_CLR + SA_WEB  # +2.0
 SA_GZ1   = SA_SEAT + SA_HEAD_H + SA_CB_EXTRA   # +3.5 (gear outer face; thickness 4.4 mm)
 SA_SEAT  = SA_GZ1   # no screw-head counterbore; M2x6 pan head sits on the outer face (protrudes 1.4 mm)
-SA_HUB_DEPTH_CLR = 0.60   # set after SA_GZ1 so the outer face stays at 3.5; hub pocket cylinder 1.0 mm above the arm slot, pocket top z=1.7
+SA_HUB_DEPTH_CLR = 0.20   # set after SA_GZ1 so the outer face stays at 3.5; hub pocket cylinder 0.6 mm above the arm slot, pocket top z=1.3
 
 # On-hand POM flange bushing (ID 3 / OD 4 / L 4 incl. flange Ø6 × 1)
 # STEP: ref/pom_flange_bushing_3x4x4_F6x1.step  (flange at z=0..1, body z=1..4, axis +Z)

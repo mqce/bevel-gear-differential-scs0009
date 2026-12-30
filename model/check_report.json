@@ -58,8 +58,8 @@
     "servo_SCS0009_L": 2152.6,
     "servo_horn_R": 107.1,
     "servo_horn_L": 107.1,
-    "servo_gear_R": 1121.2,
-    "servo_gear_L": 1121.2,
+    "servo_gear_R": 1132.0,
+    "servo_gear_L": 1132.0,
     "servo_screw_R": 34.7,
     "servo_screw_L": 34.7,
     "bush_inR_bevel": 37.7,
@@ -271,7 +271,7 @@
     "servo_gear_x2.stl": {
       "watertight": true,
       "bodies": 1,
-      "volume": 1121.1
+      "volume": 1131.9
     }
   },
   "step_reimport": {
