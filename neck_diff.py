@@ -10,8 +10,11 @@ Coordinate frame (assembly):
   Same-direction inputs -> carrier pitches about X (nod).
   Opposite inputs      -> output gear spins about Z (pan / yaw).
 
-rev13 (default): axle caps merged into the towers (closed Ø3 through bore, no cap screws).
-rev12 is kept in neck_diff_rev12.py (NECK_DRIVE=rev12).
+rev14 (default): GitHub rev13 (axle caps merged into the towers, closed Ø3 through bore) +
+print-gear v3 changes: input gear gap bevel/spur filled (45 deg chamfer), input bushing bore
+Ø4.20, counterbores Ø6.45x1.05 both ends; servo gear hub pocket doubled (top z=1.7) and no
+screw-head counterbore (M2x6 head on outer face, protrudes 1.4 mm).
+rev13 is kept in neck_diff_rev13.py (NECK_DRIVE=rev13); rev12 in neck_diff_rev12.py.
 
 rev8: 1:1 spur stage — input spur 24T (integral with the bevel) / servo
 gear 24T, m0.8, no profile shift, centre distance 19.2 mm.  The 24T servo gear
@@ -26,7 +29,7 @@ rev7 is kept in neck_diff_rev7.py (NECK_DRIVE=rev7).
 rev7: input spur 24T / servo gear 20T direct on spline, m0.8, CD 17.6 mm, ratio 1.2.
 rev6..rev1 are kept in neck_diff_rev*.py (NECK_DRIVE=rev6|rev5|rev4|rev3|rev2|n20).
 
-Run:  python neck_diff.py            -> writes STEP, STL, check report into ./model_rev13/
+Run:  python neck_diff.py            -> writes STEP, STL, check report into ./model_rev14/
 """
 from __future__ import annotations
 import json, math, os, runpy, sys, urllib.request
@@ -59,7 +62,7 @@ TOWER_T       = 3.0
 BASE_T        = 3.0     # rev9: allows flush M2 pan-head counterbore (Ø4.2×1.5) under bottom plate
 HEAD_PLATE    = (26.0, 26.0, 2.0)
 HEAD_HOLE_PITCH = 20.0  # 4x M2 on 20 mm square
-DRIVE         = os.environ.get("NECK_DRIVE", "rev13")     # "rev13" | "rev12" | "rev11" | "rev10" | "rev9" | "rev8" | "rev7" | "rev6" | "rev5" | "rev4" | "rev3" | "rev2" | "n20"
+DRIVE         = os.environ.get("NECK_DRIVE", "rev14")     # "rev14" | "rev13" | "rev12" | "rev11" | "rev10" | "rev9" | "rev8" | "rev7" | "rev6" | "rev5" | "rev4" | "rev3" | "rev2" | "n20"
 BRIDGE_HW     = 12.6    # rev12: bridge half-width (Y) for 20T output-gear window (Ø22.21)
 CAP_T         = 2.0     # bridge cap plate thickness
 CAP_SCREW_X   = 14.5    # rev12: 2x M2 cap screws at x=+-14.5 (clear of Ø22.21 window)
@@ -119,6 +122,8 @@ SA_ARM1  = SA_ARM0 + SA_ARM_T                # +0.7
 SA_GZ0   = SA_ARM0                           # -0.9 (gear inner face)
 SA_SEAT  = SA_TOP + SA_HUB_DEPTH_CLR + SA_WEB  # +2.0
 SA_GZ1   = SA_SEAT + SA_HEAD_H + SA_CB_EXTRA   # +3.5 (gear outer face; thickness 4.4 mm)
+SA_SEAT  = SA_GZ1   # rev14: no screw-head counterbore; M2x6 pan head sits on the outer face (protrudes 1.4 mm)
+SA_HUB_DEPTH_CLR = 0.60   # rev14: set after SA_GZ1 so the outer face stays at 3.5; hub pocket cylinder above the arm slot doubled (0.5 -> 1.0 mm), pocket top z=1.7
 
 # On-hand POM flange bushing (ID 3 / OD 4 / L 4 incl. flange Ø6 × 1)
 # STEP: bushing/pom_flange_bushing_3x4x4_F6x1.step  (flange at z=0..1, body z=1..4, axis +Z)
@@ -127,6 +132,11 @@ BUSH          = dict(id=3.0, od=4.0, length=4.0, flange_d=6.0, flange_t=1.0)
 BUSH_BORE     = 4.05    # printed hole for the OD (slip / light press on FDM or resin)
 BUSH_CB_D     = 6.2     # printed flange counterbore
 BUSH_CB_H     = 1.0
+# rev14: input gear (printed v3) — bore and both flange counterbores enlarged; other bushing seats unchanged
+IN_BUSH_BORE  = 4.20
+IN_BUSH_CB_D  = 6.45
+IN_BUSH_CB_H  = 1.05
+IN_FILL_BACK_R = 9.080713995509052   # bevel back-face outer radius (measured)
 BUSH_FACE_CLR = 0.15    # running gap next to a flange thrust face
 BUSH_COL      = (0.95, 0.88, 0.52)
 
@@ -134,7 +144,7 @@ BUSH_COL      = (0.95, 0.88, 0.52)
 WEB_Z         = 2.731688901721664   # local z of the web (back face is z=0, tooth tips ~3.813)
 WEB_D         = 9.769910652862109   # diameter of that face = small-end root diameter
 
-OUT = Path(os.environ["NECK_OUT"]).expanduser().resolve() if os.environ.get("NECK_OUT") else Path(__file__).resolve().parent / "model_rev13"
+OUT = Path(os.environ["NECK_OUT"]).expanduser().resolve() if os.environ.get("NECK_OUT") else Path(__file__).resolve().parent / "model_rev14"
 
 # ------------------------------------------------------------------ derived
 def bevel(phase_deg=0.0):
@@ -273,9 +283,11 @@ def place_bushing(flange_xyz, body_axis):
 
 
 def input_bushings(side):
-    """Two bushings in one input gear: small-end (bevel web) + spur-end, flanges flush."""
-    web_x = side * (CONE_H - WEB_Z)
-    spur_x = side * X_SPUR1
+    """Two bushings in one input gear: small-end (bevel web) + spur-end.
+    rev14: flanges seat at the bottom of the 1.05 mm counterbores (recessed 0.05 mm)."""
+    recess = IN_BUSH_CB_H - BUSH["flange_t"]
+    web_x = side * (CONE_H - WEB_Z + recess)
+    spur_x = side * (X_SPUR1 - recess)
     b_web = place_bushing((web_x, 0, 0), (side, 0, 0))
     b_spur = place_bushing((spur_x, 0, 0), (-side, 0, 0))
     return b_web, b_spur
@@ -365,20 +377,30 @@ def servo_screw_local():
 
 
 # ------------------------------------------------------------------ parts (local frames = print orientation)
+def input_fill_solid():
+    """rev14 (print v1..v3): extrude the bevel back-face circle straight down to the spur
+    top face with a 45-degree chamfer, filling the gap between bevel and spur for
+    bevel-side-up printing."""
+    hub_len = X_SPUR0 - CONE_H
+    z0, z1 = -hub_len, 0.0
+    prof = [(0, z0), (IN_FILL_BACK_R - hub_len, z0), (IN_FILL_BACK_R, z1), (0, z1)]
+    return cq.Workplane("XZ").polyline(prof).close().revolve(360, (0, 0), (0, 1)).val()
+
+
 def input_gear_local(phase=0.0):
-    """Bevel (teeth up, back at z=0) + hub + 24T spur, one printed part.
-    Ø4.05 through-bore; Ø6.2×1 counterbores at the bevel web and the spur face
-    so both bushing flanges sit flush."""
+    """Bevel (teeth up, back at z=0) + filled gap + 24T spur, one printed part (rev14 = print v3).
+    Ø4.20 through-bore; Ø6.45×1.05 counterbores at the bevel web and the spur face."""
     _, b = bevel(phase)
     hub_len = X_SPUR0 - CONE_H
     hub = cyl(HUB_D, -hub_len, 0.3) if hub_len > 1e-6 else None
     spur = SpurGear(SPUR_MODULE, SPUR_TEETH_IN, SPUR_FACE, backlash=SPUR_BACKLASH, clearance=0.1).build().translate(cq.Vector(0, 0, -hub_len - SPUR_FACE))
     p = U(b, spur) if hub is None else U(b, hub, spur)
-    p = p.cut(cyl(BUSH_BORE, -50, 50))
+    p = U(p, input_fill_solid())
+    p = p.cut(cyl(IN_BUSH_BORE, -50, 50))
     z_spur = -hub_len - SPUR_FACE
-    p = p.cut(cyl(BUSH_CB_D, z_spur - 0.05, z_spur + BUSH_CB_H))   # spur-end flange, flush
-    p = p.cut(cyl(BUSH_CB_D, WEB_Z - BUSH_CB_H, WEB_Z + 0.05))     # small-end flange, flush with web
-    return p
+    p = p.cut(cyl(IN_BUSH_CB_D, z_spur - 0.05, z_spur + IN_BUSH_CB_H))   # spur-end flange seat
+    p = p.cut(cyl(IN_BUSH_CB_D, WEB_Z - IN_BUSH_CB_H, WEB_Z + 0.05))     # small-end flange seat
+    return p.clean()
 
 
 def output_gear_local(phase=0.0):
@@ -971,6 +993,10 @@ def build(check=True, export=True):
         report_path.write_text(json.dumps(report, indent=2))
     return parts, report
 
+
+if __name__ == "__main__" and DRIVE == "rev13":
+    runpy.run_path(str(Path(__file__).resolve().parent / "neck_diff_rev13.py"), run_name="__main__")
+    sys.exit(0)
 
 if __name__ == "__main__" and DRIVE == "rev12":
     runpy.run_path(str(Path(__file__).resolve().parent / "neck_diff_rev12.py"), run_name="__main__")
