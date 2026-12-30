@@ -20,24 +20,3 @@ __pycache__/
 *.prl
 *.log
 .DS_Store
-
-# SolidCraft installations
-/solidcraft/dl*/
-/solidcraft/solidcraft-*/
-/solidcraft/**/solidcraft-cli
-/solidcraft-cli
-/solidcraft/solidcraft
-
-# Regenerable or bulky outputs
-/model/
-/model_scs0009/
-/model_rev[1-7]/
-/renders/
-/renders_scs0009/
-/renders_rev[1-6]/
-/rebuild/
-/outputs/
-/solidcraft/anim/frames/
-/solidcraft/export/urdf/*.stl
-/solidcraft/export/neck_diff_rev7_solidcraft.step
-/bevel_print/assembled_rev7_coords.step
