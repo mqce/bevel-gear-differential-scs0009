@@ -33,8 +33,8 @@ from cq_gears import BevelGear, SpurGear
 
 # ------------------------------------------------------------------ parameters
 MODULE        = 1.0     # bevel module [mm]
-TEETH         = 16      # teeth on all three bevels (1:1, 90 deg shaft angle)
-FACE_W        = 3.5     # bevel face width (<= 1/3 cone distance)
+TEETH         = 20      # rev12: enlarged from 16T to 20T on all three bevels (1:1, 90 deg shaft angle)
+FACE_W        = 4.0     # rev12: bevel face width (<= 1/3 cone distance = 4.71 mm for 20T m1)
 PRESSURE_ANG  = 20.0
 BACKLASH      = 0.10    # tooth thinning for FDM/resin play [mm]
 
@@ -53,13 +53,13 @@ ARM_W         = 9.0     # carrier arm width (Y)
 BRIDGE_T      = 3.0
 WALL_CLR      = 0.5     # axial running gaps between neighbouring parts
 TOWER_T       = 3.0
-BASE_T        = 2.5
+BASE_T        = 3.0     # rev9: allows flush M2 pan-head counterbore (Ø4.2×1.5) under bottom plate
 HEAD_PLATE    = (26.0, 26.0, 2.0)
 HEAD_HOLE_PITCH = 20.0  # 4x M2 on 20 mm square
-DRIVE         = os.environ.get("NECK_DRIVE", "rev8")      # "rev8" | "rev7" | "rev6" | "rev5" | "rev4" | "rev3" | "rev2" | "n20"
-BRIDGE_HW     = 10.5    # bridge half-width (Y); wide enough for the output-gear window
+DRIVE         = os.environ.get("NECK_DRIVE", "rev12")     # "rev12" | "rev11" | "rev10" | "rev9" | "rev8" | "rev7" | "rev6" | "rev5" | "rev4" | "rev3" | "rev2" | "n20"
+BRIDGE_HW     = 12.6    # rev12: bridge half-width (Y) for 20T output-gear window (Ø22.21)
 CAP_T         = 2.0     # bridge cap plate thickness
-CAP_SCREW_X   = 13.5    # 2x M2 cap screws at x=+-13.5
+CAP_SCREW_X   = 14.5    # rev12: 2x M2 cap screws at x=+-14.5 (clear of Ø22.21 window)
 TOWER_Z0      = -8.0    # bottom of the axle-tower block (top half = removable cap)
 TOWER_LEG_Y   = (-15.0, -5.3)   # +X tower foot (mirrored for -X); keeps servo slide path free
 
@@ -131,7 +131,7 @@ BUSH_COL      = (0.95, 0.88, 0.52)
 WEB_Z         = 2.731688901721664   # local z of the web (back face is z=0, tooth tips ~3.813)
 WEB_D         = 9.769910652862109   # diameter of that face = small-end root diameter
 
-OUT = Path(os.environ["NECK_OUT"]).expanduser().resolve() if os.environ.get("NECK_OUT") else Path(__file__).resolve().parent / "model_rev8"
+OUT = Path(os.environ["NECK_OUT"]).expanduser().resolve() if os.environ.get("NECK_OUT") else Path(__file__).resolve().parent / "model_rev12"
 
 # ------------------------------------------------------------------ derived
 def bevel(phase_deg=0.0):
@@ -140,11 +140,19 @@ def bevel(phase_deg=0.0):
     return g, s.rotate((0, 0, 0), (0, 0, 1), phase_deg)
 
 G0 = BevelGear(MODULE, TEETH, 45.0, FACE_W, pressure_angle=PRESSURE_ANG, backlash=BACKLASH)
-CONE_H = G0.cone_h                       # apex -> back face distance (8.83 for m1 z16)
-BEVEL_H = 3.81                           # measured axial height of the toothed ring
+CONE_H = G0.cone_h                       # apex -> back face distance (10.842 for m1 z20)
+_g0_s = G0.build()
+BEVEL_H = _g0_s.BoundingBox().zmax       # measured axial height of the toothed ring (4.194 for 20T FW4.0)
+for _f in _g0_s.Faces():
+    if _f.geomType() == "PLANE" and _f.normalAt().z > 0.999 and _f.Center().z > 1.0 and _f.Area() > 10:
+        WEB_Z = _f.Center().z
+        _fb = _f.BoundingBox()
+        WEB_D = max(_fb.xlen, _fb.ylen)
 BEVEL_OD = MODULE * TEETH + 2 * MODULE * math.cos(math.radians(45))
-X_SPUR0 = max(CONE_H + 1.0, (28.51 - SPUR_W) / 2 + 0.35)
-X_SPUR1 = X_SPUR0 + SPUR_W
+X_SPUR1 = (28.51 - SPUR_W) / 2 + 0.35 + SPUR_W           # outer spur face unchanged from rev9-11: 15.955
+# rev12: thin input spur to 4.6 mm (0.2 mm margin over 4.4 mm servo gear), outer face flush at X_SPUR1
+SPUR_FACE = 4.6                                          # rev12 input spur face width (rev10-11: 7.13, rev9: 2.7)
+X_SPUR0 = X_SPUR1 - SPUR_FACE                            # 11.355 (leaves 0.513 mm hub to bevel back 10.842)
 X_ARM0 = X_SPUR1 + BUSH["flange_t"] + BUSH_FACE_CLR  # room for arm-bushing flange as thrust washer
 X_ARM1 = X_ARM0 + ARM_T
 X_TOWER0 = X_ARM1 + 0.5
@@ -153,10 +161,24 @@ SPUR_CD = SPUR_MODULE * (SPUR_TEETH_IN + SPUR_TEETH_PN) / 2.0   # 19.2 mm (24T:2
 # Swing servo radially to MOTOR_Y=14.3 mm (48.1° from vertical) on the CD=19.2 circle:
 # keeps MOTOR_Z=-12.81 mm so total height (58.3 mm) stays <= rev7 (58.4 mm) and clears
 # input gears, bevels, opposite servo, and carrier up to ±50° pitch.
-MOTOR_Y = 14.3                                           # servo spline axis |y|
+MOTOR_Y = 8.5                                            # rev10: servo spline axis |y| (rev9: 7.5, rev8: 14.3)
 MOTOR_Z = -math.sqrt(SPUR_CD**2 - MOTOR_Y**2)            # servo spline axis z (below axle)
 # 24T horn-mounted gear outer face (z=+3.5 from spline tip) sits flush with X_SPUR1
 SPLINE_TIP_X = X_SPUR1 - SA_GZ1                          # moved 3.5 mm inward vs rev7
+# rev9: both servos moved axially OUTWARD so each 24T servo gear clears the opposite
+# servo's rear case when the servos are brought in against the central rib.
+SERVO_AXIAL_OUT = 2.5
+SPLINE_TIP_X += SERVO_AXIAL_OUT
+# rev10: each servo moved 2.0 mm axially INWARD (toward X=0) so its 24T gear overlaps the widened spur
+SERVO_AXIAL_IN_REV10 = 2.0
+SPLINE_TIP_X -= SERVO_AXIAL_IN_REV10
+# rev11: both servos 0.5 mm further inward so each 24T servo gear outer face is flush with X_SPUR1
+SERVO_AXIAL_IN_REV11 = 0.5
+SPLINE_TIP_X -= SERVO_AXIAL_IN_REV11
+RIB_GAP       = 0.2     # servo side face -> rib face clearance
+RIB_T         = 2 * ((MOTOR_Y - SCS["width"] / 2) - RIB_GAP)   # rev10: rib fills servo gap minus RIB_GAP/side (4.5; rev9: 2.5)
+RIB_X         = 11.0    # rev11 (rev10: 11.4): rib half-length (X) (rev9: 13.2); ends stay clear of the opposite servo gear (>=0.5)
+RIB_TOP_CLR   = 0.5     # rib top below the servo body top end
 SERVO_TX = SPLINE_TIP_X - SCS["spline_tip_y"]            # local Y -> asm X offset
 EAR_X0 = SERVO_TX + SCS["ear_y0"]                        # ear underside (asm X)
 BODY_Z0 = MOTOR_Z - SCS["spline_off"] - SCS["body_len"] / 2   # servo body bottom end
@@ -174,6 +196,25 @@ Z_HEAD0 = Z_BOSS1 + WALL_CLR
 Z_HEAD1 = Z_HEAD0 + HEAD_PLATE[2]
 Z_BASE_TOP = EAR_Z0 - 0.5
 Z_BASE_BOT = Z_BASE_TOP - BASE_T
+
+# rev9 split-base parameters (4 parts: bottom_plate, servo_bracket, tower_R, tower_L + 2x locating pins)
+BASE_W_Y       = max(2 * (MOTOR_Y + SCS["width"] / 2 + 0.3 + 2.0) + 0.2, 2 * (SPUR_TIP_R + 1.5))
+TOWER_FOOT_X0  = X_TOWER0 - 3.0                          # 6.0 mm thick foot in X (inboard of X_TOWER0)
+TOWER_FOOT_Y   = 8.5                                     # foot Y half-width [-8.5, +8.5]
+TOWER_FOOT_H   = 6.0                                     # foot height above bottom_plate
+TOWER_GUSSET_H = 3.0                                     # 45-deg gusset above foot
+TOWER_SCREW_X  = (TOWER_FOOT_X0 + X_TOWER1) / 2.0        # M2 screw X centre in foot
+TOWER_SCREW_Y  = 5.5                                     # 2x M2 screws per tower at y=±5.5
+TOWER_TAB_W    = 5.0                                     # locating tab Y width
+TOWER_TAB_D    = 2.0                                     # locating tab depth into bottom_plate slot
+TAB_CLR        = 0.15                                    # locating slot clearance per side
+BRACKET_SCREWS = ((-5.0, 13.0), (-10.0, 13.0), (5.0, -13.0), (10.0, -13.0))  # rev11: (+y) screw moved from x=1.0 (broke out of bracket end face since rev10)   # 4x M2 from underside
+PIN_POS        = ((-2.0, 5.0), (2.0, -5.0))              # 2x Ø3×6 locating pins (bracket <-> plate)
+PIN_D          = 3.0
+PIN_HOLE_D     = 3.1
+PIN_H          = 6.0
+BASE_CB_D      = 4.2                                     # M2 pan-head counterbore diameter
+BASE_CB_H      = 1.5                                     # M2 pan-head counterbore depth (flush)
 
 
 def cyl(d, z0, z1, axis="Z", center=(0, 0, 0)):
@@ -327,11 +368,11 @@ def input_gear_local(phase=0.0):
     so both bushing flanges sit flush."""
     _, b = bevel(phase)
     hub_len = X_SPUR0 - CONE_H
-    hub = cyl(HUB_D, -hub_len, 0.3)
-    spur = SpurGear(SPUR_MODULE, SPUR_TEETH_IN, SPUR_W, backlash=SPUR_BACKLASH, clearance=0.1).build().translate(cq.Vector(0, 0, -hub_len - SPUR_W))
-    p = U(b, hub, spur)
+    hub = cyl(HUB_D, -hub_len, 0.3) if hub_len > 1e-6 else None
+    spur = SpurGear(SPUR_MODULE, SPUR_TEETH_IN, SPUR_FACE, backlash=SPUR_BACKLASH, clearance=0.1).build().translate(cq.Vector(0, 0, -hub_len - SPUR_FACE))
+    p = U(b, spur) if hub is None else U(b, hub, spur)
     p = p.cut(cyl(BUSH_BORE, -50, 50))
-    z_spur = -hub_len - SPUR_W
+    z_spur = -hub_len - SPUR_FACE
     p = p.cut(cyl(BUSH_CB_D, z_spur - 0.05, z_spur + BUSH_CB_H))   # spur-end flange, flush
     p = p.cut(cyl(BUSH_CB_D, WEB_Z - BUSH_CB_H, WEB_Z + 0.05))     # small-end flange, flush with web
     return p
@@ -431,44 +472,97 @@ def motor_body(side):
     return s
 
 
-def base():
-    """Frame: plate + two axle towers + ear-mount frames for both SCS0009 servos."""
-    w_y = max(2 * (MOTOR_Y + SCS["width"] / 2 + 0.3 + 2.0) + 0.2,
-              2 * (SPUR_TIP_R + 1.5))
-    plate = box(-X_TOWER1, X_TOWER1, -w_y / 2, w_y / 2, Z_BASE_BOT, Z_BASE_TOP)
-    parts = [plate]
-    for sgn in (1, -1):
-        x0, x1 = sorted((sgn * X_TOWER0, sgn * X_TOWER1))
-        ly0, ly1 = sorted((sgn * TOWER_LEG_Y[0], sgn * TOWER_LEG_Y[1]))
-        parts.append(box(x0, x1, ly0, ly1, Z_BASE_TOP - 0.1, TOWER_Z0 + 3.0))   # offset foot
-        parts.append(tower_block(sgn)[0])
-    y_in = MOTOR_Y - SCS["width"] / 2 + 0.2                 # inner edge
-    y_out = MOTOR_Y + SCS["width"] / 2 + 0.3                # outer wall inner face
-    px1 = EAR_X0 - 0.1                                      # pad face under the ears
-    px0 = px1 - FRAME_T
-    rail_x0 = max(-X_TOWER0 + 1.5, SERVO_TX + SCS["bottom_y"])  # support body to its bottom
-    for_one = [
-        # upper ear pad trimmed to the ear outline (keeps the carrier bridge free)
-        box(px0, px1, y_in, MOTOR_Y + SCS["ear_w"] / 2, BODY_Z1 + 0.3, EAR_Z1),
-        box(px0, px1, MOTOR_Y + SCS["ear_w"] / 2 - 0.6, y_out + 2.0, BODY_Z1 + 0.3, BODY_Z1 + 1.8),  # web to wall
-        box(px0, px1, y_in, y_out + 2.0, Z_BASE_TOP - 0.1, BODY_Z0 - 0.3), # lower ear pad
-        box(px0, px1, y_out, y_out + 2.0, Z_BASE_TOP - 0.1, BODY_Z1 + 1.8), # outer wall
-        box(rail_x0, px0 + 0.1, y_in, y_out + 2.0, Z_BASE_TOP - 0.1, BODY_Z0 - 0.3),  # floor rib under body
-        box(rail_x0, px0 + 0.1, y_out, y_out + 2.0, Z_BASE_TOP - 0.1, BODY_Z0 + 8.0),  # side rail
-    ]
-    one = U(*for_one)
-    for zc in HOLE_Z:                                        # M2 pilot holes through the pads
-        one = one.cut(cyl(PILOT_D, px0 - 1, px1 + 1, axis="X").translate(cq.Vector(0, MOTOR_Y, zc)))
-    parts += [one, one.rotate((0, 0, 0), (0, 0, 1), 180)]
-    b = U(*parts)
-    # cable slot under each servo body bottom end
+def bottom_plate():
+    """Simple flat bottom plate: only assembly holes, counterbores, locating slots, and cable slots."""
+    p = box(-X_TOWER1, X_TOWER1, -BASE_W_Y / 2, BASE_W_Y / 2, Z_BASE_BOT, Z_BASE_TOP)
     slot_x = SERVO_TX + 2.0
+    # 1) Cable slots under each servo
     for sgn in (1, -1):
-        b = b.cut(box(-4, 4, -3, 3, Z_BASE_BOT - 1, Z_BASE_TOP + 0.5).translate(cq.Vector(sgn * slot_x, sgn * MOTOR_Y, 0)))
+        p = p.cut(box(-4, 4, -3, 3, Z_BASE_BOT - 1, Z_BASE_TOP + 1).translate(cq.Vector(sgn * slot_x, sgn * MOTOR_Y, 0)))
+    # 2) 4x corner M2 mounting holes (to robot chassis)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            b = b.cut(cyl(2.2, Z_BASE_BOT - 1, Z_BASE_TOP + 1, center=(sx * (X_TOWER1 - 3.5), sy * (w_y / 2 - 3.0), 0)))
-    return b
+            p = p.cut(cyl(2.2, Z_BASE_BOT - 1, Z_BASE_TOP + 1,
+                          center=(sx * (X_TOWER1 - 3.5), sy * (BASE_W_Y / 2 - 3.0), 0)))
+    # 3) Tower locating notches (through-slots) + 4x M2 screw holes with flush underside counterbore
+    for sgn in (1, -1):
+        tx0, tx1 = sorted((sgn * (X_TOWER0 - TAB_CLR), sgn * (X_TOWER1 + TAB_CLR)))
+        p = p.cut(box(tx0, tx1, -(TOWER_TAB_W / 2 + TAB_CLR), (TOWER_TAB_W / 2 + TAB_CLR),
+                      Z_BASE_BOT - 1, Z_BASE_TOP + 1))
+        for sy in (-1, 1):
+            cx, cy = sgn * TOWER_SCREW_X, sy * TOWER_SCREW_Y
+            p = p.cut(cyl(2.2, Z_BASE_BOT - 1, Z_BASE_TOP + 1, center=(cx, cy, 0)))
+            p = p.cut(cyl(BASE_CB_D, Z_BASE_BOT - 0.1, Z_BASE_BOT + BASE_CB_H, center=(cx, cy, 0)))
+    # 4) Servo bracket 4x M2 screw holes (flush counterbore) + 2x Ø3.1 locating pin holes
+    for cx, cy in BRACKET_SCREWS:
+        p = p.cut(cyl(2.2, Z_BASE_BOT - 1, Z_BASE_TOP + 1, center=(cx, cy, 0)))
+        p = p.cut(cyl(BASE_CB_D, Z_BASE_BOT - 0.1, Z_BASE_BOT + BASE_CB_H, center=(cx, cy, 0)))
+    for cx, cy in PIN_POS:
+        p = p.cut(cyl(PIN_HOLE_D, Z_BASE_BOT - 1, Z_BASE_TOP + 1, center=(cx, cy, 0)))
+    return p.clean()
+
+
+def tower(sgn):
+    """Vertical axle post for side sgn (+1 or -1); left and right are 100% identical (180 deg Z)."""
+    x0, x1 = X_TOWER0, X_TOWER1
+    post = box(x0, x1, -6.0, 6.0, Z_BASE_TOP, TOWER_Z0 + 0.5)
+    foot = box(TOWER_FOOT_X0, x1, -TOWER_FOOT_Y, TOWER_FOOT_Y, Z_BASE_TOP, Z_BASE_TOP + TOWER_FOOT_H)
+    gus_pts = [
+        (TOWER_FOOT_X0, Z_BASE_TOP + TOWER_FOOT_H),
+        (x0 + 0.1, Z_BASE_TOP + TOWER_FOOT_H),
+        (x0 + 0.1, Z_BASE_TOP + TOWER_FOOT_H + TOWER_GUSSET_H),
+    ]
+    gus = cq.Workplane("XZ").polyline(gus_pts).close().extrude(12.0).translate(cq.Vector(0, 6.0, 0)).val()
+    tab = box(x0, x1, -TOWER_TAB_W / 2, TOWER_TAB_W / 2, Z_BASE_TOP - TOWER_TAB_D, Z_BASE_TOP + 0.2)
+    upper_lower, _ = tower_block(+1)
+    t = U(post, foot, gus, tab, upper_lower)
+    for sy in (-1, 1):
+        t = t.cut(cyl(PILOT_D, Z_BASE_TOP - 0.5, Z_BASE_TOP + 6.5, center=(TOWER_SCREW_X, sy * TOWER_SCREW_Y, 0)))
+    if sgn < 0:
+        t = t.rotate((0, 0, 0), (0, 0, 1), 180)
+    return t.clean()
+
+
+def servo_bracket():
+    """One-piece dual-servo bracket with integrated central structural rib (flat bottom, support-free)."""
+    y_out = MOTOR_Y + SCS["width"] / 2 + 0.3
+    y_wall = y_out + 2.0
+    px1 = EAR_X0 - 0.1
+    px0 = px1 - FRAME_T
+    rail_x0 = max(-X_TOWER0 + 1.5, SERVO_TX + SCS["bottom_y"])
+    slot_x = SERVO_TX + 2.0
+    for_one = [
+        # upper ear pad tied into central rib (y=0..ear_w/2)
+        box(px0, px1, 0.0, MOTOR_Y + SCS["ear_w"] / 2, BODY_Z1 + 0.3, EAR_Z1),
+        box(px0, px1, MOTOR_Y + SCS["ear_w"] / 2 - 0.6, y_wall, BODY_Z1 + 0.3, BODY_Z1 + 1.8),
+        # lower ear pad tied into central rib
+        box(px0, px1, 0.0, y_wall, Z_BASE_TOP, BODY_Z0 - 0.3),
+        # outer wall
+        box(px0, px1, y_out, y_wall, Z_BASE_TOP, BODY_Z1 + 1.8),
+        # floor rib under body tied into central rib
+        box(rail_x0, px0 + 0.1, 0.0, y_wall, Z_BASE_TOP, BODY_Z0 - 0.3),
+        # side rail
+        box(rail_x0, px0 + 0.1, y_out, y_wall, Z_BASE_TOP, BODY_Z0 + 8.0),
+    ]
+    one = U(*for_one)
+    for zc in HOLE_Z:
+        one = one.cut(cyl(PILOT_D, px0 - 1, px1 + 1, axis="X").translate(cq.Vector(0, MOTOR_Y, zc)))
+    rib = box(-RIB_X, RIB_X, -RIB_T / 2, RIB_T / 2, Z_BASE_TOP, BODY_Z1 - RIB_TOP_CLR)
+    rib_top = box(-px1, px1, -RIB_T / 2, RIB_T / 2, BODY_Z1 - RIB_TOP_CLR - 0.5, EAR_Z1)
+    b = U(one, one.rotate((0, 0, 0), (0, 0, 1), 180), rib, rib_top)
+    for sgn in (1, -1):
+        b = b.cut(box(-4, 4, -3, 3, Z_BASE_BOT - 1, BODY_Z0 + 0.5).translate(cq.Vector(sgn * slot_x, sgn * MOTOR_Y, 0)))
+    for cx, cy in BRACKET_SCREWS:
+        b = b.cut(cyl(PILOT_D, Z_BASE_TOP - 0.5, Z_BASE_TOP + 4.4, center=(cx, cy, 0)))
+    for cx, cy in PIN_POS:
+        b = b.cut(cyl(PIN_HOLE_D, Z_BASE_TOP - 0.5, Z_BASE_TOP + 3.5, center=(cx, cy, 0)))
+    return b.clean()
+
+
+def locating_pin(idx):
+    """Ø3×6 mm locating pin registering servo_bracket to bottom_plate (printable or Ø3 rod offcut)."""
+    cx, cy = PIN_POS[idx]
+    return cyl(PIN_D, Z_BASE_BOT + 0.2, Z_BASE_BOT + 0.2 + PIN_H, center=(cx, cy, 0))
 
 
 # ------------------------------------------------------------------ placement
@@ -558,22 +652,32 @@ def assembly_paths(P):
     res["A4_bridge_cap_down"] = _path_hits(g("bridge_cap", "bush_out"), g("carrier", "output_gear", "input_gear_R", "input_gear_L", "bush_arm_R", "bush_arm_L"), (0, 0, 15), 10)
     # A5: output shaft down through the cap bushing into the gear
     res["A5_output_shaft_down"] = _path_hits(g("output_shaft_3mm"), g("carrier", "bridge_cap", "input_gear_R", "input_gear_L", "axle_3mm"), (0, 0, 25), 10)
-    # B1: servos (bare) slide in along X past the offset tower feet into their ear frames
-    res["B1_servo_R_slide_in_-X"] = _path_hits(g("servo_SCS0009_R"), g("base", "servo_SCS0009_L"), (40, 0, 0), 20)
-    res["B1_servo_L_slide_in_+X"] = _path_hits(g("servo_SCS0009_L"), g("base", "servo_SCS0009_R"), (-40, 0, 0), 20)
-    # B2: horn + 24T servo gear + M2x6 center screw pushed axially onto the splines from outside
-    res["B2_horn_gear_R_onto_spline"] = _path_hits(g("servo_horn_R", "servo_gear_R", "servo_screw_R"), g("base", "servo_SCS0009_L"), (25, 0, 0), 12)
-    res["B2_horn_gear_L_onto_spline"] = _path_hits(g("servo_horn_L", "servo_gear_L", "servo_screw_L"), g("base", "servo_SCS0009_R"), (-25, 0, 0), 12)
+    # B1: bare servos slide into standalone servo_bracket along X (before mounting to bottom plate)
+    res["B1_servo_R_into_bracket"] = _path_hits(g("servo_SCS0009_R"), g("servo_bracket", "servo_SCS0009_L"), (40, 0, 0), 20)
+    res["B1_servo_L_into_bracket"] = _path_hits(g("servo_SCS0009_L"), g("servo_bracket", "servo_SCS0009_R"), (-40, 0, 0), 20)
+    # B2: horn + 24T servo gear + M2x6 center screw pushed axially onto splines
+    res["B2_horn_gear_R_onto_spline"] = _path_hits(g("servo_horn_R", "servo_gear_R", "servo_screw_R"), g("servo_bracket", "servo_SCS0009_L"), (25, 0, 0), 12)
+    res["B2_horn_gear_L_onto_spline"] = _path_hits(g("servo_horn_L", "servo_gear_L", "servo_screw_L"), g("servo_bracket", "servo_SCS0009_R"), (-25, 0, 0), 12)
+    # B3: left & right vertical towers drop straight down into bottom_plate locating slots (and bolted from underneath)
+    res["B3_towers_down_onto_plate"] = _path_hits(g("tower_R", "tower_L"), g("bottom_plate"), (0, 0, 30), 15)
+    # B4: servo_bracket subassembly (with servos & 24T gears) drops straight down onto bottom_plate between the towers
+    res["B4_bracket_subasm_down_onto_plate"] = _path_hits(
+        g("servo_bracket", "servo_SCS0009_R", "servo_SCS0009_L", "servo_horn_R", "servo_horn_L",
+          "servo_gear_R", "servo_gear_L", "servo_screw_R", "servo_screw_L"),
+        g("bottom_plate", "tower_R", "tower_L"), (0, 0, 40), 20)
     # C1: whole neck module lowered into the open tower seats
     module = g("carrier", "bridge_cap", "input_gear_R", "input_gear_L", "axle_3mm", "output_gear",
                "output_shaft_3mm", "head_plate", "bush_inR_bevel", "bush_inR_spur", "bush_inL_bevel",
                "bush_inL_spur", "bush_arm_R", "bush_arm_L", "bush_out")
-    stat = g("base", "servo_SCS0009_R", "servo_SCS0009_L", "servo_horn_R", "servo_horn_L", "servo_screw_R", "servo_screw_L")
+    stat = g("bottom_plate", "servo_bracket", "tower_R", "tower_L", "locating_pin_R", "locating_pin_L",
+             "servo_SCS0009_R", "servo_SCS0009_L", "servo_horn_R", "servo_horn_L", "servo_screw_R", "servo_screw_L")
     res["C1_module_drop_in"] = _path_hits(module, stat, (0, 0, 40), 20)
     res["C1_module_drop_in_vs_servo_gears(mesh engage)"] = _path_hits(
         {k: module[k] for k in ("carrier", "bridge_cap", "axle_3mm", "output_gear", "head_plate", "bush_out", "bush_arm_R", "bush_arm_L")},
         g("servo_gear_R", "servo_gear_L"), (0, 0, 40), 20)
-    res["C2_axle_caps_down"] = _path_hits(g("axle_cap_R", "axle_cap_L"), g("base", "carrier", "input_gear_R", "input_gear_L", "bush_arm_R", "bush_arm_L"), (0, 0, 15), 8)
+    res["C2_axle_caps_down"] = _path_hits(g("axle_cap_R", "axle_cap_L"),
+        g("bottom_plate", "servo_bracket", "tower_R", "tower_L", "carrier", "input_gear_R", "input_gear_L", "bush_arm_R", "bush_arm_L"),
+        (0, 0, 15), 8)
     return res
 
 
@@ -611,7 +715,12 @@ def build(check=True, export=True):
     report["mesh_overlap_mm3"] = dict(out_vs_inR=v_r, out_vs_inL=v_l, inR_vs_pinR=v_pr, inL_vs_pinL=v_pl)
 
     parts = {
-        "base":             (base(), (0.55, 0.58, 0.62)),
+        "bottom_plate":     (bottom_plate(), (0.45, 0.48, 0.54)),
+        "servo_bracket":    (servo_bracket(), (0.58, 0.62, 0.66)),
+        "tower_R":          (tower(+1), (0.50, 0.56, 0.64)),
+        "tower_L":          (tower(-1), (0.50, 0.56, 0.64)),
+        "locating_pin_R":   (locating_pin(0), (0.82, 0.82, 0.85)),
+        "locating_pin_L":   (locating_pin(1), (0.82, 0.82, 0.85)),
         "axle_3mm":         (cyl(AXLE_D, -X_TOWER1, X_TOWER1, axis="X"), (0.80, 0.80, 0.82)),
         "input_gear_R":     (in_r, (0.93, 0.62, 0.15)),
         "input_gear_L":     (in_l, (0.20, 0.55, 0.90)),
@@ -653,7 +762,9 @@ def build(check=True, export=True):
                      ("bridge_cap", "bush_out"), ("output_shaft_3mm", "bush_out")}
         expected = {("input_gear_R", "output_gear"), ("input_gear_L", "output_gear"),
                     ("input_gear_R", "servo_gear_R"), ("input_gear_L", "servo_gear_L"),
-                    ("axle_3mm", "base"), ("axle_3mm", "axle_cap_R"), ("axle_3mm", "axle_cap_L"),
+                    ("axle_3mm", "tower_R"), ("axle_3mm", "tower_L"),
+                    ("locating_pin_R", "bottom_plate"), ("locating_pin_R", "servo_bracket"),
+                    ("locating_pin_L", "bottom_plate"), ("locating_pin_L", "servo_bracket"), ("axle_3mm", "axle_cap_R"), ("axle_3mm", "axle_cap_L"),
                     ("output_shaft_3mm", "output_gear"),
                     ("output_shaft_3mm", "head_plate"),
                     ("servo_SCS0009_R", "servo_horn_R"), ("servo_SCS0009_R", "servo_screw_R"),
@@ -673,7 +784,7 @@ def build(check=True, export=True):
         moving = ["carrier", "bridge_cap", "output_gear", "output_shaft_3mm", "head_plate",
                   "bush_arm_R", "bush_arm_L", "bush_out"]
         yaw_grp = {"output_gear", "output_shaft_3mm", "head_plate"}
-        static = ["base", "axle_cap_R", "axle_cap_L", "servo_SCS0009_R", "servo_SCS0009_L",
+        static = ["bottom_plate", "servo_bracket", "tower_R", "tower_L", "locating_pin_R", "locating_pin_L", "axle_cap_R", "axle_cap_L", "servo_SCS0009_R", "servo_SCS0009_L",
                   "servo_horn_R", "servo_horn_L", "servo_gear_R", "servo_gear_L",
                   "servo_screw_R", "servo_screw_L",
                   "input_gear_R", "input_gear_L",
@@ -711,7 +822,7 @@ def build(check=True, export=True):
                 # also check rotated horn/gear vs base & servos
                 for side_tag, grp in (("R", ("servo_horn_R", "servo_gear_R")), ("L", ("servo_horn_L", "servo_gear_L"))):
                     for gk in grp:
-                        for sk in ("base", "servo_SCS0009_R", "servo_SCS0009_L"):
+                        for sk in ("bottom_plate", "servo_bracket", "tower_R", "tower_L", "servo_SCS0009_R", "servo_SCS0009_L"):
                             if gk.endswith("_horn_" + side_tag) and sk.endswith("_" + side_tag):
                                 continue
                             v = inter_vol(posed_static[gk], posed_static[sk])
@@ -760,7 +871,10 @@ def build(check=True, export=True):
             "bridge_cap": parts["bridge_cap"][0].rotate((0, 0, 0), (1, 0, 0), 180),
             "axle_cap_x2": parts["axle_cap_R"][0],
             "head_plate": parts["head_plate"][0],
-            "base": parts["base"][0],
+            "bottom_plate": parts["bottom_plate"][0],
+            "servo_bracket": parts["servo_bracket"][0],
+            "tower_x2": parts["tower_R"][0].rotate((0, 0, 0), (0, 1, 0), 90),  # outer flat face on bed (support-free)
+            "locating_pin_x2": cyl(PIN_D, 0, PIN_H),
             "servo_gear_x2": servo_gear_local(0.0).rotate((0, 0, 0), (1, 0, 0), 180),  # outer face on bed, pocket up
         }
         stl_check = {}
@@ -826,6 +940,23 @@ def build(check=True, export=True):
         center_screw="M2x6 pan-head",
         axial_shift_vs_rev7_mm=round(-SA_GZ1, 2),
     )
+    report["split_base"] = dict(
+        parts=["bottom_plate", "servo_bracket", "tower_x2 (L/R identical)", "locating_pin_x2"],
+        bottom_plate_mm=[round(2 * X_TOWER1, 2), round(BASE_W_Y, 2), BASE_T],
+        rib_t_mm=RIB_T,
+        rib_gap_per_side_mm=round((MOTOR_Y - SCS["width"] / 2) - RIB_T / 2, 3),
+        rib_half_len_x_mm=RIB_X,
+        spur_axial_overlap_mm=round(X_SPUR1 - (SPLINE_TIP_X + SA_GZ0), 2),
+        fasteners=dict(
+            servo_bracket_to_plate="4x M2x6 pan-head (from underside, flush counterbore, self-tapping Ø1.6 pilot)",
+            towers_to_plate="4x M2x8 pan-head (2 per tower from underside, flush counterbore, self-tapping Ø1.6 pilot)",
+            servo_ears_to_bracket="4x M2x6 pan-head (2 per servo, self-tapping Ø1.6 pilot)",
+            axle_caps="4x M2x8 pan-head (2 per cap, self-tapping Ø1.6 pilot)",
+            bridge_cap="2x M2x6 pan-head (self-tapping Ø1.6 pilot)",
+            servo_horn_center="2x M2x6 pan-head (into SCS0009 spline)",
+            locating_pins="2x Ø3x6 mm (printed locating_pin_x2 or Ø3 mm shaft offcut)",
+        ),
+    )
     report["dims"] = dict(CONE_H=round(CONE_H, 3), bevel_OD=round(MODULE * TEETH + 2 * MODULE * math.cos(math.radians(45)), 2),
                           spur_center_distance=SPUR_CD,
                           servo_spline_axis_yz=(round(MOTOR_Y, 2), round(MOTOR_Z, 2)),
@@ -850,6 +981,22 @@ def build(check=True, export=True):
         report_path.write_text(json.dumps(report, indent=2))
     return parts, report
 
+
+if __name__ == "__main__" and DRIVE == "rev11":
+    runpy.run_path(str(Path(__file__).resolve().parent / "neck_diff_rev11.py"), run_name="__main__")
+    sys.exit(0)
+
+if __name__ == "__main__" and DRIVE == "rev10":
+    runpy.run_path(str(Path(__file__).resolve().parent / "neck_diff_rev10.py"), run_name="__main__")
+    sys.exit(0)
+
+if __name__ == "__main__" and DRIVE == "rev9":
+    runpy.run_path(str(Path(__file__).resolve().parent / "neck_diff_rev9.py"), run_name="__main__")
+    sys.exit(0)
+
+if __name__ == "__main__" and DRIVE == "rev8":
+    runpy.run_path(str(Path(__file__).resolve().parent / "neck_diff_rev8.py"), run_name="__main__")
+    sys.exit(0)
 
 if __name__ == "__main__" and DRIVE == "rev7":
     runpy.run_path(str(Path(__file__).resolve().parent / "neck_diff_rev7.py"), run_name="__main__")

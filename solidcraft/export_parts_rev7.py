@@ -4,7 +4,7 @@ from pathlib import Path
 os.environ["NECK_DRIVE"] = "rev7"
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import cadquery as cq
-import neck_diff as nd
+import neck_diff_rev7 as nd
 
 OUT = Path(__file__).resolve().parent / "parts_rev7"
 OUT.mkdir(exist_ok=True)

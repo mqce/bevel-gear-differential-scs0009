@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offscreen PNG renders of the neck assembly (moderngl / llvmpipe)."""
+"""Offscreen PNG renders of the rev12 neck assembly (moderngl / llvmpipe)."""
 import math
 from pathlib import Path
 import numpy as np
@@ -82,7 +82,7 @@ def render(items, direction, path, title, size=(1400, 1050), scale=2):
     img = img.resize(size, Image.Resampling.LANCZOS)
     dr = ImageDraw.Draw(img)
     try:
-        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 26)
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 24)
     except Exception:
         font = ImageFont.load_default()
     dr.text((24, 18), title, fill=(40, 40, 40), font=font)
@@ -93,12 +93,16 @@ def render(items, direction, path, title, size=(1400, 1050), scale=2):
 
 if __name__ == "__main__":
     parts, _ = nd.build(check=False, export=False)
-    outdir = Path(__file__).resolve().parent / "renders_rev8"
+    outdir = Path(__file__).resolve().parent / "renders_rev12"
     outdir.mkdir(exist_ok=True)
     iso = (1.05, -1.25, 0.9)
     P = lambda k, d=(0, 0, 0): (parts[k][0].translate(cq.Vector(*d)), parts[k][1])
+
+    # 1. Full assembly iso
     render([v for v in parts.values()], iso, outdir / "01_assembly_iso.png",
-           "rev8 - 24T:24T 1:1 (single-arm horn + M2x6), CD 19.2, POM bushings, SCS0009 x2")
+           "rev12 - 20T bevels (OD 21.4, FW 4.0) + 4.6mm spur flush (4.4mm mesh), split base")
+
+    # 2. Upper neck module exploded
     module_keys = ["carrier", "bridge_cap", "input_gear_R", "input_gear_L", "axle_3mm",
                    "output_gear", "output_shaft_3mm", "head_plate",
                    "bush_inR_bevel", "bush_inR_spur", "bush_inL_bevel", "bush_inL_spur",
@@ -111,7 +115,37 @@ if __name__ == "__main__":
             "bush_arm_R": (6, 0, 0), "bush_arm_L": (-6, 0, 0),
             "bush_out": (0, 0, 20)}
     render([P(k, offA.get(k, (0, 0, 0))) for k in module_keys], iso, outdir / "02_exploded.png",
-           "Exploded: bushings into gears/arms/cap, then gears up into U, axle, output, cap, shaft")
+           "rev12 Exploded: differential neck module (bushings, gears, carrier, axle, cap, head)")
+
+    # 3. Split base exploded (bottom_plate, servo_bracket + central rib, tower_R/L, locating pins, servos + horn-gears)
+    base_keys = ["bottom_plate", "locating_pin_R", "locating_pin_L", "servo_bracket",
+                 "tower_R", "tower_L", "axle_cap_R", "axle_cap_L",
+                 "servo_SCS0009_R", "servo_SCS0009_L",
+                 "servo_horn_R", "servo_horn_L", "servo_gear_R", "servo_gear_L",
+                 "servo_screw_R", "servo_screw_L"]
+    offB = {
+        "bottom_plate": (0, 0, -24),
+        "locating_pin_R": (0, 0, -12), "locating_pin_L": (0, 0, -12),
+        "servo_bracket": (0, 0, 4),
+        "tower_R": (24, 0, 0), "tower_L": (-24, 0, 0),
+        "axle_cap_R": (24, 0, 14), "axle_cap_L": (-24, 0, 14),
+        "servo_SCS0009_R": (24, 0, 4), "servo_SCS0009_L": (-24, 0, 4),
+        "servo_horn_R": (36, 0, 4), "servo_horn_L": (-36, 0, 4),
+        "servo_gear_R": (44, 0, 4), "servo_gear_L": (-44, 0, 4),
+        "servo_screw_R": (52, 0, 4), "servo_screw_L": (-52, 0, 4),
+    }
+    # Give base parts distinct readable colors in the base-split exploded view
+    colB = {
+        "bottom_plate": (0.38, 0.45, 0.56),
+        "servo_bracket": (0.78, 0.56, 0.34),
+        "tower_R": (0.42, 0.64, 0.54),
+        "tower_L": (0.42, 0.64, 0.54),
+    }
+    render([(parts[k][0].translate(cq.Vector(*offB.get(k, (0, 0, 0)))), colB.get(k, parts[k][1])) for k in base_keys],
+           (1.0, -1.35, 0.95), outdir / "03_base_split_exploded.png",
+           "rev12 Split Base Exploded: flat bottom_plate + servo_bracket (with rib) + identical tower_x2 + pins")
+
+    # 4. Section Y=0
     half = nd.box(-60, 60, 0, 60, -60, 80)
     cut = []
     for k, (s, c) in parts.items():
@@ -121,8 +155,10 @@ if __name__ == "__main__":
                 cut.append((r, c))
         except Exception:
             pass
-    render(cut, (0.35, -1.0, 0.35), outdir / "03_section_y0.png",
-           "Section Y=0 through the axle: flush gear bushings + arm-flange thrust washers + cap bushing")
+    render(cut, (0.35, -1.0, 0.35), outdir / "04_section_y0.png",
+           "rev12 Section Y=0: axle bushings, central rib, split bottom_plate + counterbores")
+
+    # 5. Corner pose pitch -30 deg, yaw +45 deg
     pose = []
     yaw_grp = {"output_gear", "output_shaft_3mm", "head_plate"}
     pitch_grp = yaw_grp | {"carrier", "bridge_cap", "bush_arm_R", "bush_arm_L", "bush_out"}
@@ -136,10 +172,19 @@ if __name__ == "__main__":
         if k in ("servo_gear_L", "servo_horn_L", "servo_screw_L"):
             s = s.rotate((0, -nd.MOTOR_Y, nd.MOTOR_Z), (1, -nd.MOTOR_Y, nd.MOTOR_Z), 75)
         pose.append((s, c))
-    render(pose, iso, outdir / "04_pose_pitch30_yaw45.png",
-           "rev8 Pose: pitch -30 deg + yaw 45 deg (servo R -15 deg, L +75 deg)")
-    drive_keys = ["servo_SCS0009_R", "servo_horn_R", "servo_gear_R", "servo_screw_R", "input_gear_R"]
-    offD = {"servo_horn_R": (8, 0, 0), "servo_gear_R": (16, 0, 0), "servo_screw_R": (25, 0, 0)}
-    render([P(k, offD.get(k, (0, 0, 0))) for k in drive_keys], (0.9, -1.3, 0.7),
-           outdir / "05_drive_horn_exploded.png",
-           "rev8 Servo drive exploded: SCS0009 + trimmed single-arm horn + 24T gear + M2x6 screw")
+    render(pose, iso, outdir / "05_pose_pitch30_yaw45.png",
+           "rev12 Pose: pitch -30 deg + yaw +45 deg (servo R -15 deg, L +75 deg) - 0 overlaps")
+
+    # 6. Servos + central rib close-up (upper module hidden so rib & servo spacing are clearly visible)
+    rib_keys = ["bottom_plate", "servo_bracket", "servo_SCS0009_R", "servo_SCS0009_L",
+                "servo_horn_R", "servo_horn_L", "servo_gear_R", "servo_gear_L",
+                "servo_screw_R", "servo_screw_L"]
+    colR = {"servo_bracket": (0.82, 0.58, 0.32), "bottom_plate": (0.42, 0.48, 0.56)}
+    render([(parts[k][0], colR.get(k, parts[k][1])) for k in rib_keys],
+           (0.9, -0.5, 1.35), outdir / "06_servos_and_rib.png",
+           "rev12 Servos + Central Rib (4.5mm thick, 0.2mm gap/side, MOTOR_Y=8.5mm, servo gear faces flush with spur)")
+    bb = cq.Compound.makeCompound([v[0] for v in parts.values()]).BoundingBox()
+    render([v for v in parts.values()], (0, -1, 0.0001), outdir / "07_front.png",
+           f"rev12 Front view (from -Y)  {bb.xlen:.1f} x {bb.zlen:.1f} mm")
+    render([v for v in parts.values()], (1, 0, 0.0001), outdir / "08_side.png",
+           f"rev12 Side view (from +X)  {bb.ylen:.1f} x {bb.zlen:.1f} mm")

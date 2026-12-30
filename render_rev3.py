@@ -6,7 +6,7 @@ import numpy as np
 import moderngl
 import cadquery as cq
 from PIL import Image, ImageDraw, ImageFont
-import neck_diff as nd
+import neck_diff_rev3 as nd
 
 BG = (0.93, 0.91, 0.87)
 VERT = """

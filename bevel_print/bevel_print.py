@@ -24,7 +24,7 @@ import trimesh
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-import neck_diff as nd   # rev7 parameters and geometry (default DRIVE=rev7)
+import neck_diff_rev7 as nd   # rev7 parameters and geometry (default DRIVE=rev7)
 
 # ------------------------------------------------------------------ parameters
 PHASE_DEG      = 11.25   # rev7 input bevel phase (both sides); tooth centre at 0 deg for this phase
