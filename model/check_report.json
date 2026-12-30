@@ -1,7 +1,7 @@
 {
   "phase_deg": {
-    "input_R": 9.0,
-    "input_L": 9.0,
+    "input_R": 7.5,
+    "input_L": 7.5,
     "pinion_R": 1.875,
     "pinion_L": 1.875
   },
@@ -22,6 +22,7 @@
     "input_gear_R": true,
     "input_gear_L": true,
     "output_gear": true,
+    "output_shaft": true,
     "carrier": true,
     "thrust_washer": true,
     "head_plate": true,
@@ -42,16 +43,17 @@
   },
   "volume_mm3": {
     "bottom_plate": 4952.5,
-    "servo_bracket": 6472.9,
+    "servo_bracket": 6512.8,
     "tower_R": 4223.3,
     "tower_L": 4223.3,
     "locating_pin_R": 42.4,
     "locating_pin_L": 42.4,
     "axle_3mm": 371.2,
-    "input_gear_R": 2080.8,
-    "input_gear_L": 2080.8,
-    "output_gear": 1872.8,
-    "carrier": 3677.4,
+    "input_gear_R": 2092.2,
+    "input_gear_L": 2092.2,
+    "output_gear": 1109.4,
+    "output_shaft": 669.1,
+    "carrier": 3647.0,
     "thrust_washer": 34.5,
     "head_plate": 2431.7,
     "servo_SCS0009_R": 2152.6,
@@ -72,14 +74,14 @@
   "assembly_bbox_mm": [
     52.5,
     38.3,
-    66.2
+    65.6
   ],
   "unexpected_overlaps_mm3": {},
   "gaps_mm": {
     "servo_R_to_opposite_gear": 1.061,
     "servo_L_to_opposite_gear": 1.061,
-    "servo_R_to_input_gear": 2.735,
-    "servo_L_to_input_gear": 2.735,
+    "servo_R_to_input_gear": 3.078,
+    "servo_L_to_input_gear": 3.078,
     "servo_R_to_input_spur": 3.643,
     "servo_L_to_input_spur": 3.643,
     "tower_R_to_bracket": 0.0,
@@ -114,40 +116,46 @@
   },
   "pitch_sweep_overlaps_mm3": {
     "pitch-90_yaw0": {
-      "carrier|servo_bracket": 0.396,
-      "carrier|servo_SCS0009_R": 0.133,
-      "output_gear|servo_bracket": 18.636,
-      "output_gear|servo_SCS0009_R": 10.744,
+      "carrier|servo_bracket": 12.848,
+      "carrier|servo_SCS0009_R": 1.233,
+      "carrier|servo_gear_R": 0.06,
+      "output_gear|servo_bracket": 19.097,
+      "output_gear|servo_SCS0009_R": 9.676,
       "thrust_washer|servo_bracket": 0.501,
-      "thrust_washer|servo_SCS0009_R": 0.087
+      "thrust_washer|servo_SCS0009_R": 0.202
     },
     "pitch-90_yaw45": {
-      "carrier|servo_bracket": 0.396,
-      "carrier|servo_SCS0009_R": 0.133,
-      "output_gear|servo_bracket": 19.225,
-      "output_gear|servo_SCS0009_R": 8.269,
+      "carrier|servo_bracket": 12.848,
+      "carrier|servo_SCS0009_R": 1.233,
+      "carrier|servo_gear_R": 0.06,
+      "output_gear|servo_bracket": 19.097,
+      "output_gear|servo_SCS0009_R": 9.676,
       "thrust_washer|servo_bracket": 0.501,
-      "thrust_washer|servo_SCS0009_R": 0.087
+      "thrust_washer|servo_SCS0009_R": 0.202
     },
     "pitch-90_yaw90": {
-      "carrier|servo_bracket": 0.396,
-      "carrier|servo_SCS0009_R": 0.133,
-      "output_gear|servo_bracket": 18.636,
-      "output_gear|servo_SCS0009_R": 10.744,
+      "carrier|servo_bracket": 12.848,
+      "carrier|servo_SCS0009_R": 1.233,
+      "carrier|servo_gear_R": 0.06,
+      "output_gear|servo_bracket": 19.097,
+      "output_gear|servo_SCS0009_R": 9.676,
       "thrust_washer|servo_bracket": 0.501,
-      "thrust_washer|servo_SCS0009_R": 0.087
+      "thrust_washer|servo_SCS0009_R": 0.202
     },
     "pitch-85_yaw0": {
-      "output_gear|servo_bracket": 11.082,
-      "output_gear|servo_SCS0009_R": 7.631
+      "carrier|servo_bracket": 0.87,
+      "output_gear|servo_bracket": 10.343,
+      "output_gear|servo_SCS0009_R": 5.429
     },
     "pitch-85_yaw45": {
-      "output_gear|servo_bracket": 11.885,
-      "output_gear|servo_SCS0009_R": 4.036
+      "carrier|servo_bracket": 0.87,
+      "output_gear|servo_bracket": 10.343,
+      "output_gear|servo_SCS0009_R": 5.429
     },
     "pitch-85_yaw90": {
-      "output_gear|servo_bracket": 11.082,
-      "output_gear|servo_SCS0009_R": 7.631
+      "carrier|servo_bracket": 0.87,
+      "output_gear|servo_bracket": 10.343,
+      "output_gear|servo_SCS0009_R": 5.429
     },
     "pitch-60_yaw0": {},
     "pitch-60_yaw45": {},
@@ -186,52 +194,63 @@
     "pitch60_yaw45": {},
     "pitch60_yaw90": {},
     "pitch85_yaw0": {
-      "output_gear|servo_bracket": 11.082,
-      "output_gear|servo_SCS0009_L": 7.631
+      "carrier|servo_bracket": 0.87,
+      "output_gear|servo_bracket": 10.343,
+      "output_gear|servo_SCS0009_L": 5.429
     },
     "pitch85_yaw45": {
-      "output_gear|servo_bracket": 11.885,
-      "output_gear|servo_SCS0009_L": 4.036
+      "carrier|servo_bracket": 0.87,
+      "output_gear|servo_bracket": 10.343,
+      "output_gear|servo_SCS0009_L": 5.429
     },
     "pitch85_yaw90": {
-      "output_gear|servo_bracket": 11.082,
-      "output_gear|servo_SCS0009_L": 7.631
+      "carrier|servo_bracket": 0.87,
+      "output_gear|servo_bracket": 10.343,
+      "output_gear|servo_SCS0009_L": 5.429
     },
     "pitch90_yaw0": {
-      "carrier|servo_bracket": 0.396,
-      "carrier|servo_SCS0009_L": 0.133,
-      "output_gear|servo_bracket": 18.636,
-      "output_gear|servo_SCS0009_L": 10.744,
+      "carrier|servo_bracket": 12.848,
+      "carrier|servo_SCS0009_L": 1.233,
+      "carrier|servo_gear_L": 0.06,
+      "output_gear|servo_bracket": 19.097,
+      "output_gear|servo_SCS0009_L": 9.676,
       "thrust_washer|servo_bracket": 0.501,
-      "thrust_washer|servo_SCS0009_L": 0.087
+      "thrust_washer|servo_SCS0009_L": 0.202
     },
     "pitch90_yaw45": {
-      "carrier|servo_bracket": 0.396,
-      "carrier|servo_SCS0009_L": 0.133,
-      "output_gear|servo_bracket": 19.225,
-      "output_gear|servo_SCS0009_L": 8.269,
+      "carrier|servo_bracket": 12.848,
+      "carrier|servo_SCS0009_L": 1.233,
+      "carrier|servo_gear_L": 0.06,
+      "output_gear|servo_bracket": 19.097,
+      "output_gear|servo_SCS0009_L": 9.676,
       "thrust_washer|servo_bracket": 0.501,
-      "thrust_washer|servo_SCS0009_L": 0.087
+      "thrust_washer|servo_SCS0009_L": 0.202
     },
     "pitch90_yaw90": {
-      "carrier|servo_bracket": 0.396,
-      "carrier|servo_SCS0009_L": 0.133,
-      "output_gear|servo_bracket": 18.636,
-      "output_gear|servo_SCS0009_L": 10.744,
+      "carrier|servo_bracket": 12.848,
+      "carrier|servo_SCS0009_L": 1.233,
+      "carrier|servo_gear_L": 0.06,
+      "output_gear|servo_bracket": 19.097,
+      "output_gear|servo_SCS0009_L": 9.676,
       "thrust_washer|servo_bracket": 0.501,
-      "thrust_washer|servo_SCS0009_L": 0.087
+      "thrust_washer|servo_SCS0009_L": 0.202
     }
   },
   "stl_check": {
     "input_gear_x2.stl": {
       "watertight": true,
       "bodies": 1,
-      "volume": 2080.4
+      "volume": 2091.6
     },
     "output_gear.stl": {
       "watertight": true,
       "bodies": 1,
-      "volume": 1872.1
+      "volume": 1108.7
+    },
+    "output_shaft.stl": {
+      "watertight": true,
+      "bodies": 1,
+      "volume": 669.0
     },
     "thrust_washer.stl": {
       "watertight": true,
@@ -241,7 +260,7 @@
     "carrier.stl": {
       "watertight": true,
       "bodies": 1,
-      "volume": 3677.5
+      "volume": 3647.1
     },
     "head_plate.stl": {
       "watertight": true,
@@ -256,7 +275,7 @@
     "servo_bracket.stl": {
       "watertight": true,
       "bodies": 1,
-      "volume": 6472.9
+      "volume": 6512.8
     },
     "tower_x2.stl": {
       "watertight": true,
@@ -276,15 +295,15 @@
   },
   "step_reimport": {
     "valid": true,
-    "solids": 33
+    "solids": 34
   },
   "bevel_small_end_flange": {
-    "web_z_mm": 3.066,
-    "small_end_root_d_mm": 13.02,
+    "web_z_mm": 3.029,
+    "small_end_root_d_mm": 12.51,
     "counterbore_d_mm": 6.45,
-    "radial_clearance_mm": 3.287,
+    "radial_clearance_mm": 3.031,
     "fits_flush": true,
-    "note": "\u00d86.45\u00d71.05 counterbore sits in the small-end root/web face (d=13.02); teeth continue 1.13 mm past the web toward the apex."
+    "note": "\u00d86.45\u00d71.05 counterbore sits in the small-end root/web face (d=12.51); teeth continue 0.89 mm past the web toward the apex."
   },
   "kinematics": {
     "reduction": "24:24 = 1.0000",
@@ -355,8 +374,8 @@
     }
   },
   "dims": {
-    "CONE_H": 10.842,
-    "bevel_OD": 21.41,
+    "CONE_H": 10.279,
+    "bevel_OD": 20.33,
     "spur_center_distance": 19.200000000000003,
     "servo_spline_axis_yz": [
       8.75,
@@ -390,12 +409,12 @@
       26.25
     ],
     "Z_bridge": [
-      14.14,
-      19.14
+      13.58,
+      18.58
     ],
     "Z_head": [
-      19.64,
-      23.64
+      19.08,
+      23.08
     ],
     "Z_base": [
       -42.54,

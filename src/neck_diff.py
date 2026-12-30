@@ -26,9 +26,9 @@ import cadquery as cq
 from cq_gears import BevelGear, SpurGear
 
 # ------------------------------------------------------------------ parameters
-MODULE        = 1.0     # bevel module [mm]
-TEETH         = 20      # same on all three bevels (1:1, 90 deg shaft angle)
-FACE_W        = 4.0     # bevel face width (<= 1/3 cone distance = 4.71 mm for 20T m1)
+MODULE        = 0.8     # bevel module [mm]
+TEETH         = 24      # same on all three bevels (1:1, 90 deg shaft angle)
+FACE_W        = 4.0     # bevel face width (<= 1/3 cone distance = 4.53 mm for 24T m0.8)
 PRESSURE_ANG  = 20.0
 BACKLASH      = 0.10    # tooth thinning for FDM/resin play [mm]
 
@@ -136,11 +136,11 @@ BUSH_CB_H     = 1.0
 IN_BUSH_BORE  = 4.20
 IN_BUSH_CB_D  = 6.45
 IN_BUSH_CB_H  = 1.05
-IN_FILL_BACK_R = 9.080713995509052   # bevel back-face outer radius (measured)
+IN_FILL_BACK_R = 8.868867419202713   # bevel back-face outer radius (measured)
 BUSH_FACE_CLR = 0.15    # running gap next to a flange thrust face
 BUSH_COL      = (0.95, 0.88, 0.52)
 
-# measured small-end root/web face of the m1.0 z16 bevel (planar disk inside the teeth)
+# measured small-end root/web face of the bevel (planar disk inside the teeth)
 WEB_Z         = 2.731688901721664   # local z of the web (back face is z=0, tooth tips ~3.813)
 WEB_D         = 9.769910652862109   # diameter of that face = small-end root diameter
 
@@ -148,7 +148,7 @@ OUT = Path(os.environ["NECK_OUT"]).expanduser().resolve() if os.environ.get("NEC
 
 # ------------------------------------------------------------------ derived
 G0 = BevelGear(MODULE, TEETH, 45.0, FACE_W, pressure_angle=PRESSURE_ANG, backlash=BACKLASH)
-CONE_H = G0.cone_h                       # apex -> back face distance (10.842 for m1 z20)
+CONE_H = G0.cone_h                       # apex -> back face distance (10.279 for m0.8 z24)
 _g0_s = G0.build()
 _spur_in_cache = None
 _servo_tooth_cache = None
@@ -176,7 +176,7 @@ def servo_tooth_solid():
     return _servo_tooth_cache
 
 
-BEVEL_H = _g0_s.BoundingBox().zmax       # measured axial height of the toothed ring (4.194 for 20T FW4.0)
+BEVEL_H = _g0_s.BoundingBox().zmax       # measured axial height of the toothed ring (3.918 for 24T FW4.0)
 for _f in _g0_s.Faces():
     if _f.geomType() == "PLANE" and _f.normalAt().z > 0.999 and _f.Center().z > 1.0 and _f.Area() > 10:
         WEB_Z = _f.Center().z
@@ -184,7 +184,7 @@ for _f in _g0_s.Faces():
         WEB_D = max(_fb.xlen, _fb.ylen)
 X_SPUR1 = (28.51 - SPUR_W) / 2 + 0.35 + SPUR_W           # outer spur face: 15.955
 SPUR_FACE = 4.6                                          # input spur face width (0.2 mm margin over servo gear)
-X_SPUR0 = X_SPUR1 - SPUR_FACE                            # 11.355 (leaves 0.513 mm hub to bevel back 10.842)
+X_SPUR0 = X_SPUR1 - SPUR_FACE                            # 11.355 (leaves 1.076 mm hub to bevel back 10.279)
 X_ARM0 = X_SPUR1 + BUSH["flange_t"] + BUSH_FACE_CLR  # spur-bushing flange sits in this 1.15 mm gap
 X_ARM1 = X_ARM0 + ARM_T
 X_TOWER0 = X_ARM1 + ARM_TOWER_GAP
@@ -577,9 +577,8 @@ def servo_bracket():
     px0 = px1 - FRAME_T
     rail_x0 = max(-X_TOWER0 + 1.5, SERVO_TX + SCS["bottom_y"])
     for_one = [
-        # upper ear pad tied into central rib (y=0..ear_w/2)
-        box(px0, px1, 0.0, MOTOR_Y + SCS["ear_w"] / 2, BODY_Z1 + 0.3, EAR_Z1),
-        box(px0, px1, MOTOR_Y + SCS["ear_w"] / 2 - 0.6, y_wall, BODY_Z1 + 0.3, BODY_Z1 + 1.8),
+        # upper ear pad raised to full height out to the outer wall
+        box(px0, px1, 0.0, y_wall, BODY_Z1 + 0.3, EAR_Z1),
         # lower ear pad tied into central rib
         box(px0, px1, 0.0, y_wall, Z_BASE_TOP, BODY_Z0 - 0.3),
         # outer wall

@@ -1,7 +1,7 @@
 {
   "key": {
-    "module": 1.0,
-    "teeth": 20,
+    "module": 0.8,
+    "teeth": 24,
     "face_w": 4.0,
     "pressure": 20.0,
     "backlash": 0.1,
@@ -22,8 +22,8 @@
     "cache_rev": 2
   },
   "phase_deg": {
-    "input_R": 9.0,
-    "input_L": 9.0,
+    "input_R": 7.5,
+    "input_L": 7.5,
     "pinion_R": 1.875,
     "pinion_L": 1.875
   }
