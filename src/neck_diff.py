@@ -440,7 +440,7 @@ def output_shaft_local():
     z_tip = CONE_H - Z_HEAD1
     journal = cyl(OUT_SHAFT_D, z_square, z_hub)
     square = box(-SQUARE_SIDE / 2, SQUARE_SIDE / 2, -SQUARE_SIDE / 2, SQUARE_SIDE / 2, z_tip, z_square + 0.2)
-    tenon = square_frustum(TENON_MOUTH, z_hub, TENON_TIP, z_hub - TENON_DEPTH)
+    tenon = square_frustum(TENON_MOUTH, z_hub, TENON_TIP, z_hub + TENON_DEPTH)
     return U(journal, square, tenon)
 
 

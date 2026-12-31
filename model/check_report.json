@@ -52,7 +52,7 @@
     "input_gear_R": 2092.2,
     "input_gear_L": 2092.2,
     "output_gear": 1109.4,
-    "output_shaft": 669.1,
+    "output_shaft": 756.4,
     "carrier": 3647.0,
     "thrust_washer": 34.5,
     "head_plate": 2431.7,
@@ -250,7 +250,7 @@
     "output_shaft.stl": {
       "watertight": true,
       "bodies": 1,
-      "volume": 669.0
+      "volume": 756.2
     },
     "thrust_washer.stl": {
       "watertight": true,
